@@ -231,6 +231,21 @@ describe("balance", () => {
     }
   });
 
+  it("picks something that can fill the time when you have an hour or more", () => {
+    const random = seeded(7);
+    for (const place of ["home", "out"] as const) {
+      for (let n = 0; n < 200; n++) {
+        const a = pickActivity(input({ random, checkIn: { minutes: 60, budget: 0, energy: 2, place } }))!.activity;
+        expect(a.maxMinutes, a.id).toBeGreaterThanOrEqual(45);
+      }
+    }
+  });
+
+  it("falls back to shorter things when nothing long fits", () => {
+    const p: Profile = { interests: [{ id: "gratitude", kind: "goal" }], gear: [], blocked: [] };
+    expect(pickActivity(input({ profile: p, checkIn: { minutes: 60, budget: 0, energy: 1, place: "home" } }))).not.toBeNull();
+  });
+
   it("only uses gear you have with you", () => {
     const p: Profile = { interests: [{ id: "guitar", kind: "goal" }], gear: ["guitar"], blocked: [] };
     const home = { minutes: 30, budget: 0, energy: 2, place: "home" } as const;

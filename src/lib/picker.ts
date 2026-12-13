@@ -205,7 +205,7 @@ const neglect = (days: number | undefined, max: number) => (Math.min(days ?? 14,
 function shownPenalty(activities: Activity[], stats: Stats, each: number, cap: number) {
   const n = activities.filter((a) => stats.recentlyShown.has(a.id)).length;
   // If everything here was just shown, it would only repeat: push it well down.
-  const exhausted = n > 0 && n === activities.length ? 2 : 0;
+  const exhausted = n > 0 && n === activities.length ? 3 : 0;
   return Math.min(n * each, cap) + exhausted;
 }
 
@@ -236,10 +236,11 @@ function interestWeight(interest: InterestId, ctx: Ctx): number {
 function activityScore(activity: Activity, ctx: Ctx, rand: () => number): number {
   const { input, stats } = ctx;
   const now = input.conditions.now.getTime();
-  const available = availableMinutes(input.checkIn.minutes);
+  // An hour+ counts as an hour here: anything that can fill 60 minutes is a full fit.
+  const target = input.checkIn.minutes;
   let s = 0;
   // Use the time you have well.
-  s += 0.75 * Math.min(1, activity.maxMinutes / available);
+  s += 2 * Math.min(1, activity.maxMinutes / target);
   // Match your energy.
   if (activity.energy === input.checkIn.energy) s += 0.3;
   // Novelty vs. repetition.
@@ -265,9 +266,33 @@ function reasonFor(activity: Activity, interest: InterestId, ctx: Ctx): string {
   return `Fits your ${input.checkIn.minutes === 60 ? "hour" : `${input.checkIn.minutes} minutes`}.`;
 }
 
+/**
+ * The shortest an activity should be able to run for each time choice. With
+ * an hour free, a 10-minute activity is a waste of it. Tried from strictest to
+ * loosest so we only fall back to shorter things when nothing longer fits.
+ */
+const LENGTH_TIERS: Record<TimeOption, number[]> = {
+  5: [0],
+  15: [10, 0],
+  30: [20, 0],
+  60: [45, 30, 0],
+};
+
+/** Keep activities long enough for the time chosen, as long as that still leaves some variety. */
+export function preferLonger(candidates: Activity[], minutes: TimeOption, chosen: Set<InterestId>): Activity[] {
+  const interestsOf = (acts: Activity[]) => new Set(acts.flatMap((a) => a.interests.filter((i) => chosen.has(i))));
+  const variety = Math.min(3, interestsOf(candidates).size);
+  for (const min of LENGTH_TIERS[minutes]) {
+    const long = candidates.filter((a) => a.maxMinutes >= min);
+    if (long.length > 0 && interestsOf(long).size >= variety) return long;
+  }
+  return candidates;
+}
+
 function context(input: PickInput): Ctx {
   const chosen = new Map(input.profile.interests.map((i) => [i.id, i.kind]));
-  const candidates = input.activities.filter((a) => fits(a, input));
+  const fitting = input.activities.filter((a) => fits(a, input));
+  const candidates = preferLonger(fitting, input.checkIn.minutes, new Set(chosen.keys()));
   return { input, stats: buildStats(input), chosen, byInterest: groupByInterest(candidates, chosen) };
 }
 
