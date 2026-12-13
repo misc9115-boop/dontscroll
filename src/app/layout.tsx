@@ -1,23 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Courier_Prime, Special_Elite } from "next/font/google";
 import "./globals.css";
 
-const sans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+/** Typewriter text for everything. */
+const typewriter = Courier_Prime({
+  variable: "--font-courier-prime",
   subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
-const serif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+/** Worn, inked typewriter face for headings and stamps. */
+const stamp = Special_Elite({
+  variable: "--font-special-elite",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
-});
-
-const mono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -26,12 +22,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Don't Scroll",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0e0c",
+  themeColor: "#c9c0ad",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -39,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${typewriter.variable} ${stamp.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );

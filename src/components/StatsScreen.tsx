@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ACTIVITY_BY_ID } from "@/lib/activities";
 import { CATEGORY_BY_ID, INTEREST_BY_ID } from "@/lib/catalog";
 import type { Completion, InterestId, Profile } from "@/lib/types";
+import { Barcode, cx } from "./ui";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Lists show this many rows until you tap "Show all". */
@@ -25,19 +26,20 @@ function formatDate(iso: string, now: number) {
   return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+/** A receipt line: "LABEL ........ value". */
+function Line({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
-    <div className="border-t border-line pt-3">
-      <div className="label">{label}</div>
-      <div className="mt-1 font-serif text-5xl tabular-nums lg:text-6xl">{value}</div>
+    <div className={cx("leader", big ? "py-1 text-[22px]" : "text-[15px]")}>
+      <span className={big ? "font-bold tracking-[0.06em] uppercase" : "label"}>{label}</span>
+      <span className="font-bold tabular-nums">{value}</span>
     </div>
   );
 }
 
 function ShowAll({ open, onClick, total }: { open: boolean; onClick: () => void; total: number }) {
   return (
-    <button type="button" onClick={onClick} className="label mt-4 underline decoration-line-strong underline-offset-4 hover:text-ink">
-      {open ? "Show less" : `Show all ${total}`}
+    <button type="button" onClick={onClick} className="label mt-4 hover:text-ink">
+      {open ? "[ Show less ]" : `[ Show all ${total} ]`}
     </button>
   );
 }
@@ -90,113 +92,153 @@ export default function StatsScreen({
   const history = [...completions].reverse();
   const recent = allRecent ? history.slice(0, 100) : history.slice(0, SHORT_LIST);
 
-  return (
-    <div className="animate-enter lg:pt-4">
-      <h1 className="font-serif text-[44px] leading-none lg:text-[56px]">Your log</h1>
+  const printedAt = new Date(now);
 
-      <div className="mt-8 grid grid-cols-3 gap-4 lg:gap-10">
-        <Figure label="Done" value={completions.length.toLocaleString()} />
-        <Figure label="Time logged" value={formatMinutes(totalMinutes)} />
-        <Figure label="Last 7 days" value={thisWeek.toLocaleString()} />
+  return (
+    <div className="animate-enter lg:pt-2">
+      <div className="mb-8">
+        <p className="label mb-2">Receipts</p>
+        <h1 className="font-serif text-[40px] leading-none lg:text-[52px]">Your log</h1>
       </div>
 
-      {neglectedGoal && completions.length > 0 && (
-        <p className="mt-8 border-l-2 border-accent pl-3 font-serif text-xl italic text-muted">
-          {INTEREST_BY_ID[neglectedGoal.id].name} is a goal you haven&apos;t touched{" "}
-          {neglectedGoal.last ? `in ${Math.floor((now - neglectedGoal.last) / DAY_MS)} days` : "yet"}.
-        </p>
-      )}
+      <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+        {/* ── Totals ── */}
+        <div className="ticket-shadow">
+          <section className="ticket px-5 sm:px-8">
+            <div className="pt-3 text-center">
+              <p className="font-serif text-[26px] leading-none">Don&apos;t Scroll</p>
+              <p className="label mt-2">Totals to date</p>
+              <p className="label text-faint">
+                {printedAt.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })} ·{" "}
+                {printedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+              </p>
+            </div>
+            <div className="my-5 border-t-2 border-dashed border-line-strong" />
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
-        <section>
-          <h2 className="label mb-4">By interest</h2>
-          {done.length === 0 && (
-            <p className="border-t border-line pt-4 text-muted">Bars show up here once you log something.</p>
-          )}
-          <ul className="space-y-4" aria-label="Activities completed per interest">
-            {shownInterests.map(([id, r]) => {
-              const info = INTEREST_BY_ID[id];
-              const kind = profile.interests.find((i) => i.id === id)?.kind;
-              return (
-                <li key={id} title={`${info.name}: ${r.count} done, ${formatMinutes(r.minutes)} logged`}>
-                  <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                    <span className="flex items-baseline gap-2">
-                      <span className="text-[15px]">{info.name}</span>
-                      <span className="label text-faint">
-                        {CATEGORY_BY_ID[info.category].name}
-                        {kind === "goal" && " · goal"}
-                      </span>
-                    </span>
-                    <span className="font-mono text-[13px] tabular-nums text-ink">
-                      {r.count}
-                      <span className="text-muted"> · {formatMinutes(r.minutes)}</span>
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-surface-2">
-                    {r.count > 0 && (
-                      <div className="h-full rounded-r-[4px] bg-accent" style={{ width: `${(r.count / maxCount) * 100}%` }} />
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          {done.length > SHORT_LIST && (
-            <ShowAll open={allInterests} onClick={() => setAllInterests(!allInterests)} total={done.length} />
-          )}
-          {notYet.length > 0 && done.length > 0 && (
-            <p className="mt-6 text-sm text-muted">
-              <span className="label mr-2">Not yet</span>
-              {notYet.length <= 6 ? notYet.join(", ") : `${notYet.slice(0, 5).join(", ")} and ${notYet.length - 5} more`}
-            </p>
-          )}
-        </section>
+            <div className="space-y-1">
+              <Line label="Things done" value={completions.length.toLocaleString()} />
+              <Line label="Last 7 days" value={thisWeek.toLocaleString()} />
+              <div className="my-3 border-t-2 border-dashed border-line-strong" />
+              <Line big label="Time logged" value={formatMinutes(totalMinutes)} />
+            </div>
 
-        <section>
-          <h2 className="label mb-4">Recent</h2>
-          {recent.length === 0 ? (
-            <p className="border-t border-line pt-4 text-muted">
-              Nothing logged yet. Tap <span className="text-ink">I did it</span> after an activity and it shows up here.
-            </p>
-          ) : (
-            <ul className="border-t border-line">
-              {recent.map((c) => {
-                const a = ACTIVITY_BY_ID[c.activityId];
-                const name = a?.name ?? c.activityId;
+            {neglectedGoal && completions.length > 0 && (
+              <p className="mt-5 border-2 border-accent px-3 py-2 text-[15px] text-accent">
+                <span className="font-bold">Reminder:</span> {INTEREST_BY_ID[neglectedGoal.id].name} is a goal you
+                haven&apos;t touched{" "}
+                {neglectedGoal.last ? `in ${Math.floor((now - neglectedGoal.last) / DAY_MS)} days` : "yet"}.
+              </p>
+            )}
+
+            <div className="my-5 border-t-2 border-dashed border-line-strong" />
+            <h2 className="label mb-3 text-ink">By interest</h2>
+            {done.length === 0 && <p className="text-[15px] text-muted">Bars print here once you log something.</p>}
+            <ul className="space-y-3" aria-label="Activities completed per interest">
+              {shownInterests.map(([id, r]) => {
+                const info = INTEREST_BY_ID[id];
+                const kind = profile.interests.find((i) => i.id === id)?.kind;
                 return (
-                  <li key={c.id} className="flex items-start gap-4 border-b border-line py-3.5">
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[15px]">{name}</div>
-                      <div className="mt-0.5 font-mono text-xs text-muted">
-                        {formatDate(c.completedAt, now)}
-                        {c.minutes ? ` · ${formatMinutes(c.minutes)}` : ""}
-                        {a && ` · ${INTEREST_BY_ID[a.interests[0]].name}`}
-                      </div>
-                      {c.note && <p className="mt-1.5 font-serif text-lg italic text-muted">{c.note}</p>}
-                    </div>
-                    {confirming === c.id ? (
-                      <span className="flex gap-3 text-sm">
-                        <button className="text-warn hover:underline" onClick={async () => { await onDelete(c.id); setConfirming(null); }}>
-                          Delete
-                        </button>
-                        <button className="text-muted hover:text-ink" onClick={() => setConfirming(null)}>
-                          Keep
-                        </button>
+                  <li key={id} title={`${info.name}: ${r.count} done, ${formatMinutes(r.minutes)} logged`}>
+                    <div className="mb-1 flex items-baseline justify-between gap-3 text-[15px]">
+                      <span>
+                        {info.name}
+                        {kind === "goal" && <span className="ml-2 text-xs font-bold text-accent">GOAL</span>}
                       </span>
-                    ) : (
-                      <button aria-label={`Delete ${name}`} className="label text-faint hover:text-ink" onClick={() => setConfirming(c.id)}>
-                        Remove
-                      </button>
-                    )}
+                      <span className="font-bold tabular-nums">
+                        {r.count}
+                        <span className="font-normal text-muted"> · {formatMinutes(r.minutes)}</span>
+                      </span>
+                    </div>
+                    <div className="h-2 bg-surface-2">
+                      <div
+                        className="h-full rounded-r-[4px] bg-accent"
+                        style={{ width: `${(r.count / maxCount) * 100}%` }}
+                      />
+                    </div>
                   </li>
                 );
               })}
             </ul>
-          )}
-          {history.length > SHORT_LIST && (
-            <ShowAll open={allRecent} onClick={() => setAllRecent(!allRecent)} total={history.length} />
-          )}
-        </section>
+            {done.length > SHORT_LIST && (
+              <ShowAll open={allInterests} onClick={() => setAllInterests(!allInterests)} total={done.length} />
+            )}
+            {notYet.length > 0 && done.length > 0 && (
+              <p className="mt-5 text-sm text-muted">
+                <span className="label mr-2">Not yet:</span>
+                {notYet.length <= 6 ? notYet.join(", ") : `${notYet.slice(0, 5).join(", ")} and ${notYet.length - 5} more`}
+              </p>
+            )}
+
+            <div className="mt-6 mb-3 border-t-2 border-dashed border-line-strong" />
+            <p className="label text-center">Thank you for not scrolling</p>
+            <Barcode value={`log-${completions.length}-${totalMinutes}`} className="mt-3 mb-1 h-8" />
+          </section>
+        </div>
+
+        {/* ── Itemized ── */}
+        <div className="ticket-shadow">
+          <section className="ticket px-5 sm:px-8">
+            <h2 className="label pt-3 text-center text-ink">Itemized</h2>
+            <div className="my-4 border-t-2 border-dashed border-line-strong" />
+            {recent.length === 0 ? (
+              <p className="pb-4 text-[15px] text-muted">
+                Nothing logged yet. Tap <span className="font-bold text-ink">I did it</span> after an activity and it
+                prints here.
+              </p>
+            ) : (
+              <ul>
+                {recent.map((c) => {
+                  const a = ACTIVITY_BY_ID[c.activityId];
+                  const name = a?.name ?? c.activityId;
+                  return (
+                    <li key={c.id} className="border-b-2 border-dotted border-line py-3 last:border-b-0">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="min-w-0 font-bold">{name}</span>
+                        <span className="shrink-0 tabular-nums">{c.minutes ? formatMinutes(c.minutes) : "—"}</span>
+                      </div>
+                      <div className="mt-0.5 flex items-baseline justify-between gap-4 text-sm text-muted">
+                        <span>
+                          {formatDate(c.completedAt, now)}
+                          {a && ` · ${INTEREST_BY_ID[a.interests[0]].name}`}
+                        </span>
+                        {confirming === c.id ? (
+                          <span className="flex shrink-0 gap-3">
+                            <button
+                              className="font-bold text-accent hover:underline"
+                              onClick={async () => {
+                                await onDelete(c.id);
+                                setConfirming(null);
+                              }}
+                            >
+                              Void it
+                            </button>
+                            <button className="hover:text-ink" onClick={() => setConfirming(null)}>
+                              Keep
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            aria-label={`Remove ${name}`}
+                            className="label shrink-0 text-faint hover:text-ink"
+                            onClick={() => setConfirming(c.id)}
+                          >
+                            Void
+                          </button>
+                        )}
+                      </div>
+                      {c.note && <p className="mt-1.5 text-[15px] text-muted">“{c.note}”</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {history.length > SHORT_LIST && (
+              <div className="pb-2">
+                <ShowAll open={allRecent} onClick={() => setAllRecent(!allRecent)} total={history.length} />
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

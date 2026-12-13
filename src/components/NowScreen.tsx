@@ -20,9 +20,11 @@ import type { Activity, CheckIn, Completion, GearId, Profile, SkipReason, Sugges
 import { timeRange } from "@/lib/format";
 import { describeWeather, formatTemp, getWeather } from "@/lib/weather";
 import { Chip } from "./ProfileFields";
-import { Button, Segmented, Sheet, cx } from "./ui";
+import { Barcode, Button, CheckMark, Segmented, Sheet, cx } from "./ui";
 
 const CHECKIN_KEY = "ds.checkin";
+/** Running ticket number, printed on each pick. */
+const SERIAL_KEY = "ds.serial";
 const ACTIVE_KEY = "ds.active";
 /** Suggestions shown in the last day, so reopening the app doesn't repeat them. */
 const SHOWN_KEY = "ds.shown";
@@ -84,7 +86,7 @@ function GearWithYou({
   const toggle = (id: GearId) => onChange(away.includes(id) ? away.filter((g) => g !== id) : [...away, id]);
 
   return (
-    <div className="rounded-[3px] border border-line-strong">
+    <div className="border-2 border-ink bg-ticket">
       <button
         type="button"
         aria-expanded={open}
@@ -98,7 +100,7 @@ function GearWithYou({
         </span>
       </button>
       {open && (
-        <div className="animate-enter border-t border-line px-3 pt-3 pb-3">
+        <div className="animate-enter border-t-2 border-dashed border-line-strong px-3 pt-3 pb-3">
           {items.length > 0 ? (
             <>
               <p className="mb-2.5 text-sm text-muted">Turn off anything you don&apos;t have right now.</p>
@@ -154,6 +156,7 @@ export default function NowScreen({
   const [phase, setPhase] = useState<"checkin" | "suggest" | "active">("checkin");
   const [pick, setPick] = useState<Suggestion | null>(null);
   const [session, setSession] = useState<SessionState>(emptySession);
+  const [serial, setSerial] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [active, setActive] = useState<ActiveState | null>(null);
   const [skipOpen, setSkipOpen] = useState(false);
@@ -165,6 +168,7 @@ export default function NowScreen({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage after mount
     setCheckIn({ ...DEFAULT_CHECKIN, ...loadJSON<Partial<CheckIn>>(CHECKIN_KEY, {}) });
+    setSerial(loadJSON<number>(SERIAL_KEY, 0));
     const saved = loadJSON<ActiveState | null>(ACTIVE_KEY, null);
     if (saved && ACTIVITY_BY_ID[saved.activityId]) {
       setActive(saved);
@@ -217,7 +221,12 @@ export default function NowScreen({
       events,
       session: { ...s, shown },
     });
-    if (next) rememberShown(next.activity.id);
+    if (next) {
+      rememberShown(next.activity.id);
+      const n = loadJSON<number>(SERIAL_KEY, 0) + 1;
+      localStorage.setItem(SERIAL_KEY, JSON.stringify(n));
+      setSerial(n);
+    }
     setSession({ ...s, shown: next ? [...shown, next.activity.id] : shown });
     setPick(next);
     setPhase("suggest");
@@ -314,10 +323,10 @@ export default function NowScreen({
           ) : null}
         </div>
 
-        <h1 className="font-serif text-[40px] leading-[1.02] lg:text-[56px]">Before you scroll.</h1>
-        <p className="mt-2 mb-6 text-[17px] text-muted lg:mt-3 lg:mb-8">Four quick answers, then one thing to do.</p>
+        <h1 className="font-serif text-[32px] leading-[1.05] sm:text-[38px] lg:text-[50px]">Before you scroll.</h1>
+        <p className="mt-2 mb-5 text-[15px] text-muted sm:text-[16px] lg:mt-3 lg:mb-8">Fill in the form. Get one ticket. Go do it.</p>
 
-        <div className="space-y-4 lg:space-y-5">
+        <div className="space-y-3.5 sm:space-y-4 lg:space-y-5">
           <Segmented label="Time" options={TIME_OPTIONS} value={checkIn.minutes} onChange={(minutes) => updateCheckIn({ minutes })} />
           <Segmented label="Budget" options={BUDGET_OPTIONS} value={checkIn.budget} onChange={(budget) => updateCheckIn({ budget })} />
           <Segmented label="Energy" options={ENERGY_OPTIONS} value={checkIn.energy} onChange={(energy) => updateCheckIn({ energy })} />
@@ -331,122 +340,134 @@ export default function NowScreen({
         </div>
 
         <div className="flex-1 lg:hidden" />
-        <div className="above-nav sticky z-10 -mx-5 mt-8 border-t border-line bg-bg px-5 pt-3 pb-2 lg:static lg:mx-0 lg:border-0 lg:p-0">
+        <div className="above-nav sticky z-10 -mx-5 mt-8 border-t-2 border-dashed border-line-strong bg-bg px-5 pt-3 pb-2 sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:border-0 lg:p-0">
           <Button className="w-full py-3.5 text-base" onClick={start}>
-            {phase === "checkin" ? "Pick something" : "Pick again"}
+            {phase === "checkin" ? "Print my ticket" : "Print another"}
           </Button>
         </div>
       </section>
 
-      {/* ── Result ── */}
+      {/* ── Result: a ticket printed out of a slot ── */}
       <section
-        className={cx(
-          "flex flex-1 flex-col lg:min-h-[520px] lg:border-l lg:border-line lg:pl-16",
-          phase === "checkin" && "hidden lg:flex",
-        )}
+        className={cx("flex flex-1 flex-col lg:min-h-[560px]", phase === "checkin" && "hidden lg:flex")}
       >
         {error && (
-          <p className="mb-4 border-l-2 border-warn pl-3 text-sm text-warn" onClick={() => setError(null)}>
+          <p className="mb-4 border-2 border-warn px-3 py-2 text-sm text-warn" onClick={() => setError(null)}>
             {error}
           </p>
         )}
 
-        {phase === "checkin" && (
-          <div className="animate-enter max-w-xl">
-            <p className="label mb-6">Your pick</p>
-            <p className="font-serif text-4xl leading-tight text-faint">
-              Answer the four questions and you&apos;ll get one thing to do. No list to scroll through.
-            </p>
-            <p className="mt-8 font-mono text-sm text-muted">
-              {fitCount} {fitCount === 1 ? "activity fits" : "activities fit"} right now.
-            </p>
-          </div>
-        )}
+        <div className="mx-auto w-full max-w-xl">
+          <div className="printer-slot relative z-10" />
+          <div className="px-3 sm:px-5">
+            {phase === "checkin" && (
+              <div className="animate-enter pt-10 text-center">
+                <p className="font-serif text-[28px] leading-tight text-muted">Ready to print.</p>
+                <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">
+                  Fill in the form and you get one ticket with one thing on it. No list to scroll through.
+                </p>
+                <p className="label mt-8">
+                  {fitCount} {fitCount === 1 ? "activity fits" : "activities fit"} right now
+                </p>
+              </div>
+            )}
 
-        {phase === "suggest" &&
-          (pick ? (
-            <article key={pick.activity.id} className="animate-enter flex flex-1 flex-col">
-              <div className="label mb-5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-accent">Do this</span>
-                <span className="text-faint">·</span>
-                <span>{kicker(pick.activity, profile)}</span>
-                {note && (
-                  <>
-                    <span className="text-faint">·</span>
-                    <span className="text-ink">{note}</span>
-                  </>
-                )}
-              </div>
-              <ActivityBody activity={pick.activity} />
-              <p className="mt-6 border-l-2 border-accent pl-3 font-serif text-xl italic text-muted">{pick.reason}</p>
-              <div className="flex-1 lg:hidden" />
-              <div className="above-nav sticky z-10 -mx-5 mt-8 border-t border-line bg-bg px-5 pt-3 pb-2 lg:static lg:mx-0 lg:mt-12 lg:border-0 lg:p-0">
-                <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3">
-                  <Button className="col-span-2 py-3.5 text-base lg:min-w-40" onClick={accept}>
-                    Start
-                  </Button>
-                  <Button variant="secondary" className="lg:min-w-32" onClick={() => setSkipOpen(true)}>
-                    Skip
-                  </Button>
-                  <Button variant="secondary" className="lg:hidden" onClick={() => setPhase("checkin")}>
-                    Change answers
-                  </Button>
+            {phase === "suggest" &&
+              (pick ? (
+                <div key={`${pick.activity.id}-${serial}`} className="-mt-[7px]">
+                  <Ticket
+                    activity={pick.activity}
+                    kicker={kicker(pick.activity, profile)}
+                    serial={serial}
+                    when={now}
+                    stamp="Your one thing"
+                    note={note}
+                    reason={pick.reason}
+                  />
                 </div>
+              ) : (
+                <div key={`none-${serial}`} className="-mt-[7px]">
+                  <div className="ticket-shadow animate-print">
+                    <div className="ticket-stub relative px-5 pt-8 pb-6 sm:px-7">
+                      <h2 className="font-serif text-[30px] leading-tight">Nothing fits right now.</h2>
+                      <p className="mt-3 text-[16px] text-muted">
+                        Try more time, a bigger budget, more energy, or a different place. You can also add interests or
+                        gear in Settings.
+                      </p>
+                      <span className="absolute top-3 right-4 rotate-[9deg]">
+                        <span className="stamp animate-stamp text-lg">No match</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+            {phase === "active" && activeActivity && active && (
+              <div className="-mt-[7px]">
+                <Ticket
+                  activity={activeActivity}
+                  kicker={kicker(activeActivity, profile)}
+                  serial={serial}
+                  when={new Date(active.acceptedAt)}
+                  stamp="In progress"
+                  reason="Put the phone down and go do it. Come back when you're done."
+                  printed={false}
+                />
               </div>
-            </article>
-          ) : (
-            <div className="animate-enter flex flex-1 flex-col">
-              <p className="label mb-5">Your pick</p>
-              <h2 className="font-serif text-[40px] leading-tight lg:text-5xl">Nothing fits right now.</h2>
-              <p className="mt-4 max-w-md text-[17px] text-muted">
-                Try more time, a bigger budget, more energy, or a different place. You can also add interests or gear in
-                Settings.
-              </p>
-              <div className="flex-1 lg:hidden" />
-              <div className="above-nav sticky -mx-5 mt-8 border-t border-line bg-bg px-5 pt-3 pb-2 lg:hidden">
-                <Button variant="secondary" className="w-full" onClick={() => setPhase("checkin")}>
+            )}
+          </div>
+        </div>
+
+        <div className="flex-1 lg:hidden" />
+        {phase === "suggest" && (
+          <div className="above-nav sticky z-10 -mx-5 mt-8 border-t-2 border-dashed border-line-strong bg-bg px-5 pt-3 pb-2 sm:-mx-8 sm:px-8 lg:static lg:mx-auto lg:mt-10 lg:w-full lg:max-w-xl lg:border-0 lg:p-0">
+            {pick ? (
+              <div className="grid grid-cols-2 gap-2.5 lg:flex lg:gap-3">
+                <Button className="col-span-2 py-3.5 text-base lg:flex-1" onClick={accept}>
+                  Start
+                </Button>
+                <Button variant="secondary" className="lg:min-w-32" onClick={() => setSkipOpen(true)}>
+                  Skip
+                </Button>
+                <Button variant="secondary" className="lg:hidden" onClick={() => setPhase("checkin")}>
                   Change answers
                 </Button>
               </div>
+            ) : (
+              <Button variant="secondary" className="w-full lg:hidden" onClick={() => setPhase("checkin")}>
+                Change answers
+              </Button>
+            )}
+          </div>
+        )}
+        {phase === "active" && (
+          <div className="above-nav sticky z-10 -mx-5 mt-8 border-t-2 border-dashed border-line-strong bg-bg px-5 pt-3 pb-2 sm:-mx-8 sm:px-8 lg:static lg:mx-auto lg:mt-10 lg:w-full lg:max-w-xl lg:border-0 lg:p-0">
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-6">
+              <Button className="py-3.5 text-base lg:flex-1" onClick={() => setDidItOpen(true)}>
+                I did it
+              </Button>
+              <Button variant="ghost" onClick={clearActive}>
+                Drop it
+              </Button>
             </div>
-          ))}
-
-        {phase === "active" && activeActivity && active && (
-          <article className="animate-enter flex flex-1 flex-col">
-            <div className="label mb-5 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-accent">In progress</span>
-              <span className="text-faint">·</span>
-              <span>
-                Started {new Date(active.acceptedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-              </span>
-            </div>
-            <ActivityBody activity={activeActivity} />
-            <p className="mt-8 text-[15px] text-muted">Put the phone down and go do it. Come back when you&apos;re done.</p>
-            <div className="flex-1 lg:hidden" />
-            <div className="above-nav sticky z-10 -mx-5 mt-8 border-t border-line bg-bg px-5 pt-3 pb-2 lg:static lg:mx-0 lg:mt-12 lg:border-0 lg:p-0">
-              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-6">
-                <Button className="py-3.5 text-base lg:min-w-40" onClick={() => setDidItOpen(true)}>
-                  I did it
-                </Button>
-                <Button variant="ghost" onClick={clearActive}>
-                  Drop it
-                </Button>
-              </div>
-            </div>
-          </article>
+          </div>
         )}
       </section>
 
       <Sheet open={skipOpen} onClose={() => setSkipOpen(false)} title="Why not this one?">
-        <ul className="mb-2 border-t border-line">
+        <p className="label mb-1">Reason for return</p>
+        <ul className="mb-2">
           {SKIP_REASONS.map((r) => (
-            <li key={r.value} className="border-b border-line">
+            <li key={r.value} className="border-b-2 border-dotted border-line-strong">
               <button
                 onClick={() => skip(r.value)}
-                className="flex w-full items-baseline justify-between gap-4 py-3.5 text-left transition-colors hover:text-accent"
+                className="flex w-full items-baseline gap-3 py-3 text-left transition-colors hover:text-accent"
               >
-                <span className="text-[17px]">{r.label}</span>
-                <span className="text-right text-sm text-muted">{r.hint}</span>
+                <CheckMark on={false} className="size-[14px] translate-y-[2px] border-[1.5px]" />
+                <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                  <span className="text-[16px] font-bold">{r.label}</span>
+                  <span className="text-sm text-muted sm:text-right">{r.hint}</span>
+                </span>
               </button>
             </li>
           ))}
@@ -458,7 +479,7 @@ export default function NowScreen({
       {toast && (
         <div
           role="status"
-          className="animate-enter fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-40 mx-auto w-fit rounded-[3px] bg-ink px-4 py-2 text-sm text-bg"
+          className="animate-enter fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-40 mx-auto w-fit border-2 border-ink bg-ticket px-4 py-2 text-sm font-bold shadow-[0_6px_14px_-6px_rgb(40_30_10/0.4)]"
         >
           {toast}
         </div>
@@ -467,19 +488,79 @@ export default function NowScreen({
   );
 }
 
-function ActivityBody({ activity }: { activity: Activity }) {
+const PLACE_LABEL = { home: "Home", out: "Out", work: "Work" } as const;
+
+/** The pick, printed as a ticket stub. */
+function Ticket({
+  activity,
+  kicker,
+  serial,
+  when,
+  stamp,
+  note,
+  reason,
+  printed = true,
+}: {
+  activity: Activity;
+  kicker: string;
+  serial: number;
+  when: Date;
+  stamp: string;
+  note?: string | null;
+  reason: string;
+  /** Run the printing animation (not when reopening an activity in progress). */
+  printed?: boolean;
+}) {
+  const date = when.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  const time = when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   return (
-    <>
-      <h2 className="font-serif text-[44px] leading-[1.02] lg:text-[72px] lg:leading-[0.98]">{activity.name}</h2>
-      <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted lg:text-lg">{activity.howTo}</p>
-      <p className="mt-6 flex flex-wrap gap-x-2 font-mono text-[13px] text-ink">
-        <span>{timeRange(activity)}</span>
-        <span className="text-faint">/</span>
-        <span>{COST_LABEL[activity.cost]}</span>
-        <span className="text-faint">/</span>
-        <span>{ENERGY_LABEL[activity.energy]}</span>
-      </p>
-    </>
+    <article className={cx("ticket-shadow", printed && "animate-print")}>
+      <div className="ticket-stub relative px-5 pt-6 sm:px-8 sm:pt-7">
+        <div className="label flex items-baseline justify-between gap-3">
+          <span>Admit one</span>
+          <span className="tabular-nums">No. {String(serial).padStart(5, "0")}</span>
+        </div>
+        <div className="label mt-0.5 text-faint">
+          {date} · {time}
+        </div>
+
+        <div className="perf my-5 [--perf-bg:var(--color-bg)] sm:[--perf-x:42px]" />
+
+        <p className="label text-accent">{kicker}</p>
+        <h2 className="mt-2 pr-2 text-[30px] leading-[1.08] font-bold sm:text-[36px] lg:text-[40px]">{activity.name}</h2>
+        {note && <p className="mt-2 text-sm font-bold text-accent">* {note}</p>}
+        <p className="mt-3 text-[16px] leading-relaxed">{activity.howTo}</p>
+
+        <dl className="mt-5 space-y-1 text-[15px]">
+          {(
+            [
+              ["Time", timeRange(activity)],
+              ["Cost", COST_LABEL[activity.cost]],
+              ["Energy", ENERGY_LABEL[activity.energy].replace(" energy", "")],
+              ["Where", activity.places.map((p) => PLACE_LABEL[p]).join(" / ")],
+            ] as const
+          ).map(([k, v]) => (
+            <div key={k} className="leader">
+              <dt className="label">{k}</dt>
+              <dd className="font-bold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-5 text-[15px] text-muted">
+          <span className="label mr-2 text-ink">Note:</span>
+          {reason}
+        </p>
+
+        <div className="perf mt-6 mb-4 [--perf-bg:var(--color-bg)] sm:[--perf-x:42px]" />
+        <Barcode value={`${activity.id}-${serial}`} className="h-9" />
+        <p className="label mt-1 text-center text-[10px] tracking-[0.3em] text-faint">{activity.id}</p>
+
+        <span className="pointer-events-none absolute top-[74px] right-3 rotate-[-9deg] sm:right-6">
+          <span className={cx("stamp text-[17px] sm:text-[20px]", printed && "animate-stamp")}>{stamp}</span>
+        </span>
+      </div>
+    </article>
   );
 }
 
@@ -522,8 +603,8 @@ function DidItSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Nice. Log it?">
-      {activity && <p className="-mt-3 mb-5 text-muted">{activity.name}</p>}
+    <Sheet open={open} onClose={onClose} title="Nice. Log it.">
+      {activity && <p className="-mt-1 mb-5 font-bold">{activity.name}</p>}
       <p className="label mb-2">How long (optional)</p>
       <div className="mb-5 flex flex-wrap gap-2">
         {MINUTE_CHIPS.map((m) => (
@@ -532,8 +613,8 @@ function DidItSheet({
             onClick={() => setMinutes(minutes === m ? null : m)}
             aria-pressed={minutes === m}
             className={cx(
-              "rounded-[3px] border px-3 py-1.5 font-mono text-sm transition-colors",
-              minutes === m ? "border-ink bg-ink text-bg" : "border-line-strong text-muted hover:border-ink hover:text-ink",
+              "border-2 px-3 py-1.5 text-sm font-bold transition-colors",
+              minutes === m ? "border-ink bg-ink text-ticket" : "border-dashed border-line-strong text-muted hover:border-ink hover:text-ink",
             )}
           >
             {m}m
@@ -550,7 +631,7 @@ function DidItSheet({
         maxLength={1000}
         rows={3}
         placeholder="What did you do? How did it go?"
-        className="mb-5 w-full resize-none rounded-[3px] border border-line-strong bg-bg px-3 py-2.5 text-[15px] outline-none placeholder:text-faint focus:border-ink focus-visible:outline-none"
+        className="mb-5 w-full resize-none border-2 border-ink bg-[repeating-linear-gradient(transparent_0_27px,var(--color-line)_27px_28px)] bg-ticket px-3 py-1 text-[15px] leading-[28px] outline-none placeholder:text-faint focus-visible:outline-none"
       />
       {error && <p className="mb-3 text-sm text-warn">{error}</p>}
       <Button className="mb-2 w-full" disabled={saving} onClick={save}>

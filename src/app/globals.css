@@ -1,33 +1,43 @@
 @import "tailwindcss";
 
+/*
+ * "Printed ticket": a paper form on a desk. Typewriter text, red ink for
+ * stamps and marks, and the pick printed out as a ticket stub.
+ */
 @theme {
-  --color-bg: #0f0e0c;
-  --color-surface: #171512;
-  --color-surface-2: #201d19;
-  --color-line: #2b2722;
-  --color-line-strong: #423c35;
-  --color-ink: #f2ede4;
-  --color-muted: #a39b8e;
-  --color-faint: #6f685e;
-  --color-accent: #fa6430;
-  --color-accent-ink: #0f0e0c;
-  --color-warn: #f0b35a;
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --color-desk: #c9c0ad;
+  --color-bg: #f4efe3;
+  --color-surface: #fbf8f0;
+  --color-surface-2: #ece5d5;
+  --color-ticket: #fdfcf7;
+  --color-line: #d9d0bd;
+  --color-line-strong: #a69d89;
+  --color-ink: #1f1c17;
+  --color-muted: #5c574d;
+  --color-faint: #857f71;
+  --color-accent: #c2361f;
+  --color-accent-ink: #fdfcf7;
+  --color-warn: #a34f00;
+  --font-sans: var(--font-courier-prime), ui-monospace, "Courier New", monospace;
+  --font-mono: var(--font-courier-prime), ui-monospace, "Courier New", monospace;
+  /* Rubber-stamp / worn typewriter face for headings and stamps. */
+  --font-serif: var(--font-special-elite), var(--font-courier-prime), "Courier New", monospace;
 }
 
 html {
-  color-scheme: dark;
-  background: var(--color-bg);
+  color-scheme: light;
+  background: var(--color-desk);
 }
 
 body {
-  background: var(--color-bg);
+  background-color: var(--color-desk);
+  /* Faint desk grain. */
+  background-image:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.018) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 7px);
   color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
-  font-feature-settings: "ss01";
 }
 
 ::selection {
@@ -36,8 +46,154 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* A sheet of paper: the main page. */
+.paper {
+  background-color: var(--color-bg);
+  background-image: linear-gradient(rgb(0 0 0 / 0.012), rgb(0 0 0 / 0.012));
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.06),
+    0 10px 30px -12px rgb(40 30 10 / 0.35);
+}
+
+/* Ticket / receipt stock: brighter, with zigzag torn edges top and bottom. */
+.ticket {
+  --tooth: 9px;
+  background: var(--color-ticket);
+  padding-top: calc(var(--tooth) + 4px);
+  padding-bottom: calc(var(--tooth) + 4px);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
+  filter: drop-shadow(0 6px 10px rgb(40 30 10 / 0.18));
+}
+
+/* Torn edge only at the bottom (the stub that came out of the printer). */
+.ticket-stub {
+  --tooth: 9px;
+  background: var(--color-ticket);
+  padding-bottom: calc(var(--tooth) + 4px);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+}
+
+/* The shadow lives on a wrapper, because masks clip their own shadows. */
+.ticket-shadow {
+  filter: drop-shadow(0 8px 12px rgb(40 30 10 / 0.22)) drop-shadow(0 1px 1px rgb(40 30 10 / 0.15));
+}
+
+/* Perforation: a dashed tear line with notches cut into both sides. */
+.perf {
+  position: relative;
+  border-top: 2px dashed var(--color-line-strong);
+}
+.perf::before,
+.perf::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  /* Same tint as .paper, so the notch reads as a hole punched through. */
+  background: linear-gradient(rgb(0 0 0 / 0.012), rgb(0 0 0 / 0.012)), var(--perf-bg, var(--color-bg));
+}
+/* --perf-x: the ticket's side padding plus half the notch. */
+.perf::before {
+  left: calc(-1 * var(--perf-x, 30px));
+}
+.perf::after {
+  right: calc(-1 * var(--perf-x, 30px));
+}
+
+/* Dotted leader between a label and its value: "TIME ........ 20 min". */
+.leader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.leader::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  border-bottom: 2px dotted var(--color-line-strong);
+  transform: translateY(-0.3em);
+}
+.leader > :last-child {
+  order: 2;
+}
+
+/* Red rubber stamp. */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  border: 3px double var(--color-accent);
+  padding: 0.2em 0.6em 0.1em;
+  line-height: 1.1;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  /* Uneven ink. */
+  -webkit-mask-image: repeating-radial-gradient(circle at 30% 40%, #000 0 2px, rgb(0 0 0 / 0.78) 3px 4px);
+  mask-image: repeating-radial-gradient(circle at 30% 40%, #000 0 2px, rgb(0 0 0 / 0.78) 3px 4px);
+}
+
+/* The slot the ticket prints out of. */
+.printer-slot {
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(#1f1c17, #3a352d 60%, #1f1c17);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.6),
+    0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-24px);
+  }
+  to {
+    clip-path: inset(0 0 -40px 0);
+    transform: none;
+  }
+}
+
+/* Feeds out in small jerks, like a receipt printer. */
+.animate-print {
+  animation: print 900ms steps(14, end) backwards;
+}
+
+/* Scale only: put the tilt on a wrapper so it stays after the animation. */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  60% {
+    opacity: 0.9;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0.88;
+    transform: none;
+  }
+}
+
+.animate-stamp {
+  animation: stamp-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) 700ms backwards;
 }
 
 @keyframes enter {
@@ -58,16 +214,19 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-enter {
+  .animate-enter,
+  .animate-print,
+  .animate-stamp {
     animation: none;
   }
 }
 
-/* Small uppercase label in the mono face. */
+/* Small uppercase typewriter label, like a field name on a form. */
 .label {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-muted);
 }
@@ -83,6 +242,6 @@ body {
 /* Sits just above the fixed bottom tab bar on phones (no tab bar on desktop). */
 @media (max-width: 1023.98px) {
   .above-nav {
-    bottom: calc(max(env(safe-area-inset-bottom), 0.75rem) + 3.25rem);
+    bottom: calc(max(env(safe-area-inset-bottom), 0.75rem) + 3rem);
   }
 }

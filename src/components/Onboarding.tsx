@@ -66,18 +66,16 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => Promise
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="pt-safe border-b border-line">
+      <header className="pt-safe">
         <div className="mx-auto flex max-w-5xl items-baseline justify-between px-5 pb-3 lg:px-10">
-          <span className="font-serif text-2xl italic">Don&apos;t Scroll</span>
-          <span className="label">
-            Setup {step + 1} / {STEPS.length}
-          </span>
+          <span className="stamp -rotate-2 text-[20px]">Don&apos;t Scroll</span>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-8 pb-10 lg:px-10 lg:pt-14">
+      <main className="paper mx-auto w-full max-w-5xl flex-1 px-5 pt-8 pb-10 lg:px-12 lg:pt-12">
         <div key={step} className="animate-enter">
-          <h1 className="font-serif text-[44px] leading-[1.05] lg:text-6xl">{STEPS[step].title}</h1>
+          <p className="label mb-3">Application · part {step + 1} of {STEPS.length}</p>
+          <h1 className="font-serif text-[38px] leading-[1.05] lg:text-[52px]">{STEPS[step].title}</h1>
           <p className="mt-3 mb-8 max-w-xl text-[17px] text-muted lg:mb-12">{STEPS[step].sub}</p>
 
           {step === 0 && (
@@ -99,7 +97,7 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => Promise
         </div>
       </main>
 
-      <footer className="pb-safe sticky bottom-0 border-t border-line bg-bg">
+      <footer className="pb-safe sticky bottom-0 border-t-2 border-dashed border-line-strong bg-surface">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 pt-3 lg:px-10">
           <div className="text-sm text-muted">
             {error ? (

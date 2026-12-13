@@ -84,20 +84,23 @@ function Main({ store }: { store: DataStore }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="pt-safe border-b border-line">
-        <div className="mx-auto flex max-w-6xl items-baseline justify-between px-5 pb-3 lg:px-10 lg:pt-3 lg:pb-4">
-          <button onClick={() => go("now")} className="font-serif text-2xl italic lg:text-[28px]">
-            Don&apos;t Scroll
+      <header className="pt-safe">
+        <div className="mx-auto flex max-w-6xl items-end justify-between px-4 pt-1 pb-2.5 lg:px-8 lg:pt-5 lg:pb-0">
+          <button onClick={() => go("now")} className="mb-0 lg:mb-4" aria-label="Don't Scroll, home">
+            <span className="stamp -rotate-2 text-[19px] lg:text-[28px]">Don&apos;t Scroll</span>
           </button>
-          <nav className="hidden gap-8 lg:flex" aria-label="Main">
+          {/* Folder tabs on desktop. */}
+          <nav className="hidden items-end gap-1.5 lg:flex" aria-label="Main">
             {TABS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => go(t.id)}
                 aria-current={tab === t.id ? "page" : undefined}
                 className={cx(
-                  "border-b-2 pb-1 text-[15px] transition-colors",
-                  tab === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
+                  "rounded-t-[6px] px-6 text-[15px] font-bold tracking-[0.08em] uppercase transition-[padding,background-color]",
+                  tab === t.id
+                    ? "bg-bg pt-3 pb-3 text-ink"
+                    : "bg-surface-2/70 pt-2 pb-2 text-muted hover:bg-surface-2 hover:text-ink",
                 )}
               >
                 {t.label}
@@ -107,7 +110,7 @@ function Main({ store }: { store: DataStore }) {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-6 pb-24 sm:max-w-2xl lg:max-w-6xl lg:px-10 lg:pt-10 lg:pb-16">
+      <main className="paper mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-6 pb-28 sm:px-8 lg:mb-10 lg:rounded-b-[4px] lg:rounded-tl-[4px] lg:px-14 lg:pt-12 lg:pb-16">
         {tab === "now" && (
           <NowScreen
             store={store}
@@ -143,7 +146,10 @@ function Main({ store }: { store: DataStore }) {
         )}
       </main>
 
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg lg:hidden" aria-label="Main">
+      <nav
+        className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t-2 border-dashed border-line-strong bg-surface lg:hidden"
+        aria-label="Main"
+      >
         <div className="mx-auto grid max-w-2xl grid-cols-3">
           {TABS.map((t) => (
             <button
@@ -151,11 +157,11 @@ function Main({ store }: { store: DataStore }) {
               onClick={() => go(t.id)}
               aria-current={tab === t.id ? "page" : undefined}
               className={cx(
-                "border-t-2 py-3 text-[15px] transition-colors",
-                tab === t.id ? "border-accent text-ink" : "border-transparent text-muted",
+                "py-3 text-[15px] font-bold tracking-[0.08em] uppercase transition-colors",
+                tab === t.id ? "text-accent" : "text-muted",
               )}
             >
-              {t.label}
+              {tab === t.id ? `[ ${t.label} ]` : t.label}
             </button>
           ))}
         </div>

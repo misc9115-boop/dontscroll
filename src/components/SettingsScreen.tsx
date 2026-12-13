@@ -9,7 +9,7 @@ import { Button } from "./ui";
 
 function Section({ id, title, sub, children }: { id?: string; title: string; sub?: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6 grid gap-5 border-t border-line pt-6 lg:grid-cols-[240px_1fr] lg:gap-14">
+    <section id={id} className="scroll-mt-6 grid gap-5 border-t-2 border-dashed border-line-strong pt-6 lg:grid-cols-[240px_1fr] lg:gap-14">
       <div>
         <h2 className="font-serif text-[28px] leading-tight">{title}</h2>
         {sub && <p className="mt-1.5 text-sm text-muted">{sub}</p>}
@@ -88,14 +88,17 @@ export default function SettingsScreen({
   return (
     <div className="animate-enter space-y-12 lg:pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h1 className="font-serif text-[44px] leading-none lg:text-[56px]">Settings</h1>
+        <div>
+          <p className="label mb-2">Member card</p>
+          <h1 className="font-serif text-[40px] leading-none lg:text-[52px]">Settings</h1>
+        </div>
         <p role="status" className={draft.interests.length === 0 || status === "error" ? "text-sm text-warn" : "label"}>
           {draft.interests.length === 0
             ? "Pick at least one interest. Not saved until you do."
             : status === "error"
               ? "Couldn't save that change. Try again."
               : status === "saved"
-                ? "Saved"
+                ? "✓ Saved"
                 : "Changes save automatically"}
         </p>
       </div>
