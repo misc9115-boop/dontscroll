@@ -233,13 +233,50 @@ describe("balance", () => {
     };
     const counts: Record<string, number> = {};
     const random = seeded(42);
+    // Low energy, so every interest has plenty that fits and only balance is tested.
+    const checkIn = { minutes: 30, budget: 0, energy: 1, place: "home" } as const;
     for (let n = 0; n < 600; n++) {
-      const a = pickActivity(input({ profile: p, random }))!.activity;
+      const a = pickActivity(input({ profile: p, random, checkIn }))!.activity;
       counts[a.category] = (counts[a.category] ?? 0) + 1;
     }
     expect(counts.reading / 600).toBeGreaterThan(0.2);
     expect(counts.games / 600).toBeGreaterThan(0.2);
     expect(counts.fitness / 600).toBeLessThan(0.6);
+  });
+
+  it("matches the energy you pick, not just stays under it", () => {
+    const p: Profile = {
+      interests: ["running", "strength", "yoga", "fiction", "chess", "card-games", "guitar", "baking", "meditation", "coding"].map(
+        (id) => ({ id, kind: "hobby" as const }),
+      ),
+      gear: ["guitar", "oven", "computer", "cards"],
+      blocked: [],
+    };
+    const tally = (energy: 1 | 2 | 3) => {
+      const random = seeded(7);
+      const c = [0, 0, 0, 0];
+      for (let n = 0; n < 300; n++) {
+        const checkIn = { minutes: 30, budget: 0, energy, place: "home" } as const;
+        c[pickActivity(input({ profile: p, random, checkIn }))!.activity.energy]++;
+      }
+      return c.map((x) => x / 300);
+    };
+    const high = tally(3);
+    expect(high[2] + high[3]).toBeGreaterThan(0.8);
+    expect(high[3]).toBeGreaterThan(0.15);
+    const medium = tally(2);
+    expect(medium[2]).toBeGreaterThan(0.8);
+    expect(medium[3]).toBe(0);
+  });
+
+  it("still picks something on high energy when your interests are all calm", () => {
+    const p: Profile = {
+      interests: ["fiction", "meditation", "journaling"].map((id) => ({ id, kind: "hobby" as const })),
+      gear: [],
+      blocked: [],
+    };
+    const pick = pickActivity(input({ profile: p, checkIn: { minutes: 30, budget: 0, energy: 3, place: "home" } }));
+    expect(pick).not.toBeNull();
   });
 
   it("moves on to something else when you pick again", () => {

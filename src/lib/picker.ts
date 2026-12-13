@@ -226,6 +226,14 @@ function shownPenalty(activities: Activity[], stats: Stats, each: number, cap: n
   return Math.min(n * each, cap) + exhausted;
 }
 
+/** How far below your energy an activity sits, as a penalty (0 when it matches). */
+const energyGap = (activity: Activity, input: PickInput) =>
+  0.8 * Math.max(0, input.checkIn.energy - activity.energy);
+
+/** The best energy match among these activities. */
+const bestEnergyGap = (activities: Activity[], input: PickInput) =>
+  Math.min(...activities.map((a) => energyGap(a, input)));
+
 function categoryWeight(category: CategoryId, ctx: Ctx): number {
   const { stats, chosen, byInterest, input } = ctx;
   const interests = [...byInterest.keys()].filter((i) => INTEREST_BY_ID[i].category === category);
@@ -235,6 +243,7 @@ function categoryWeight(category: CategoryId, ctx: Ctx): number {
   let s = neglect(Number.isFinite(days) ? days : undefined, 2);
   if (interests.some((i) => chosen.get(i) === "goal")) s += 1.5;
   s -= shownPenalty(acts, stats, 0.8, 3);
+  s -= 0.75 * bestEnergyGap(acts, input);
   s -= 0.5 * Math.max(0, ...interests.map((i) => input.session.interestPenalty[i] ?? 0));
   // More chosen interests here = a bit more likely, but not proportionally.
   return Math.exp(0.8 * s) * (1 + 0.25 * (interests.length - 1));
@@ -246,6 +255,7 @@ function interestWeight(interest: InterestId, ctx: Ctx): number {
   if (chosen.get(interest) === "goal") s += 2;
   s += clamp((stats.weekAverage - (stats.weekCount[interest] ?? 0)) * 0.5, -1.5, 1.5);
   s -= shownPenalty(byInterest.get(interest)!, stats, 0.8, 3);
+  s -= bestEnergyGap(byInterest.get(interest)!, input);
   s -= input.session.interestPenalty[interest] ?? 0;
   return Math.exp(0.8 * s);
 }
@@ -258,8 +268,8 @@ function activityScore(activity: Activity, ctx: Ctx): number {
   let s = 0;
   // Use the time you have well.
   s += 2 * Math.min(1, activity.maxMinutes / target);
-  // Match your energy.
-  if (activity.energy === input.checkIn.energy) s += 0.3;
+  // Match your energy: the closer to how you feel, the better.
+  s -= energyGap(activity, input);
   // Novelty vs. repetition.
   const last = stats.lastDoneActivity[activity.id];
   if (last === undefined) s += 0.5;
@@ -301,19 +311,21 @@ const LENGTH_TIERS: Record<TimeOption, number[]> = {
  * fewer fit) that you haven't just been shown. The last tier should accept
  * everything.
  */
+type Tier = { keep: (a: Activity) => boolean; variety: number };
+
 function narrow(
   candidates: Activity[],
   chosen: Set<InterestId>,
-  tiers: ((a: Activity) => boolean)[],
+  tiers: Tier[],
   fresh: (a: Activity) => boolean = () => true,
 ): Activity[] {
   const interestsOf = (acts: Activity[]) => new Set(acts.flatMap((a) => a.interests.filter((i) => chosen.has(i))));
   const pool = candidates.some(fresh) ? candidates.filter(fresh) : candidates;
-  const variety = Math.min(3, interestsOf(pool).size);
-  for (const keep of tiers) {
+  const available = interestsOf(pool).size;
+  for (const { keep, variety } of tiers) {
     const kept = candidates.filter(keep);
     const keptFresh = kept.filter(fresh);
-    if (keptFresh.length > 0 && interestsOf(keptFresh).size >= variety) return kept;
+    if (keptFresh.length > 0 && interestsOf(keptFresh).size >= Math.min(variety, available)) return kept;
   }
   return candidates;
 }
@@ -321,12 +333,22 @@ function narrow(
 const lengthTiers = (minutes: TimeOption) =>
   LENGTH_TIERS[minutes].map((min) => (a: Activity) => a.maxMinutes >= min);
 
+/** Every rule but the loosest one, so a stricter extra rule doesn't win with the shortest things. */
+const butLoosest = <T>(rules: T[]) => (rules.length > 1 ? rules.slice(0, -1) : rules);
+
 /**
- * Time and budget together. Long enough for the time you have, as long as that
- * leaves some variety. Setting a budget means you want to spend it, so paid
- * things that fit your time come first, then shorter paid things (but not the
- * very shortest when you have a while), and free things only when nothing paid
- * fits.
+ * Time, budget and energy together.
+ *
+ * Time and budget: long enough for the time you have, as long as that leaves
+ * some variety. Setting a budget means you want to spend it, so paid things
+ * that fit your time come first, then shorter paid things (but not the very
+ * shortest when you have a while), and free things only when nothing paid fits.
+ *
+ * Energy: with high energy, active things come first (as long as at least two
+ * of your interests have some), then moderate ones, and calm ones only when
+ * nothing livelier fits, even ahead of the budget. Medium energy prefers
+ * moderate things within each time/budget step. Low energy is already handled
+ * by `fits`.
  */
 export function preferFit(
   candidates: Activity[],
@@ -334,16 +356,34 @@ export function preferFit(
   budget: CheckIn["budget"],
   chosen: Set<InterestId>,
   fresh?: (a: Activity) => boolean,
+  energy: EnergyLevel = 1,
 ): Activity[] {
   const lengths = lengthTiers(minutes);
-  if (budget === 0) return narrow(candidates, chosen, lengths, fresh);
   const paid: ((a: Activity) => boolean)[] = [];
   // $50+: things in the $10–50 range first.
   if (budget === 3) paid.push((a) => a.cost >= 2);
-  paid.push((a) => a.cost >= 1);
-  const paidLengths = lengths.length > 1 ? lengths.slice(0, -1) : lengths;
-  const tiers = paid.flatMap((p) => paidLengths.map((l) => (a: Activity) => p(a) && l(a)));
-  return narrow(candidates, chosen, [...tiers, ...lengths], fresh);
+  if (budget > 0) paid.push((a) => a.cost >= 1);
+  const paidTiers = paid.flatMap((p) => butLoosest(lengths).map((l) => (a: Activity) => p(a) && l(a)));
+  const base = [...paidTiers, ...lengths];
+
+  const plain = (keep: (a: Activity) => boolean): Tier => ({ keep, variety: 3 });
+  const both = (e: (a: Activity) => boolean, t: (a: Activity) => boolean, variety: number): Tier => ({
+    keep: (a) => e(a) && t(a),
+    variety,
+  });
+  let tiers: Tier[];
+  if (energy === 3) {
+    // High energy outranks the budget: anything active before anything calm.
+    tiers = butLoosest(base).flatMap((t) => [both((a) => a.energy >= 3, t, 2), both((a) => a.energy >= 2, t, 3)]);
+    tiers.push(...base.map(plain));
+  } else if (energy === 2) {
+    // Medium is the everyday setting, so the budget comes first and energy picks within it.
+    tiers = butLoosest(base).flatMap((t) => [both((a) => a.energy >= 2, t, 3), plain(t)]);
+    tiers.push(plain(base[base.length - 1]));
+  } else {
+    tiers = base.map(plain);
+  }
+  return narrow(candidates, chosen, tiers, fresh);
 }
 
 function context(input: PickInput): Ctx {
@@ -352,7 +392,7 @@ function context(input: PickInput): Ctx {
   const fitting = input.activities.filter((a) => fits(a, input));
   const fresh = (a: Activity) => !stats.recentlyShown.has(a.id);
   const ids = new Set(chosen.keys());
-  const candidates = preferFit(fitting, input.checkIn.minutes, input.checkIn.budget, ids, fresh);
+  const candidates = preferFit(fitting, input.checkIn.minutes, input.checkIn.budget, ids, fresh, input.checkIn.energy);
   return { input, stats, chosen, byInterest: groupByInterest(candidates, chosen) };
 }
 
