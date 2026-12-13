@@ -42,6 +42,7 @@ const INTEREST_NAMES: Record<CategoryId, [InterestId, string][]> = {
     ["swimming", "Swimming"],
     ["climbing", "Climbing"],
     ["hiit", "Cardio & HIIT"],
+    ["dance", "Dance"],
   ],
   mindfulness: [
     ["meditation", "Meditation"],

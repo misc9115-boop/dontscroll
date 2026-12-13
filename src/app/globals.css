@@ -51,8 +51,10 @@ body {
   }
 }
 
+/* "backwards", not "both": a transform left applied after the animation
+   would trap position: fixed children (sticky bars, dialogs) inside it. */
 .animate-enter {
-  animation: enter 240ms ease-out both;
+  animation: enter 240ms ease-out backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

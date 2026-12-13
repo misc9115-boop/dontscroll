@@ -110,6 +110,24 @@ describe("filtering", () => {
     expect(fits(ACTIVITY_BY_ID["call-friend"], input({ conditions: late }))).toBe(false);
   });
 
+  it("only suggests dance to people who picked Dance", () => {
+    const hiit: Profile = { interests: [{ id: "hiit", kind: "goal" }], gear: [], blocked: [] };
+    const ranked = rankActivities(input({ profile: hiit, checkIn: { minutes: 60, budget: 3, energy: 3, place: "home" } }));
+    expect(ranked.length).toBeGreaterThan(0);
+    expect(ranked.some((r) => r.activity.interests.includes("dance"))).toBe(false);
+    const dance: Profile = { interests: [{ id: "dance", kind: "goal" }], gear: [], blocked: [] };
+    expect(pickActivity(input({ profile: dance }))?.activity.interests).toContain("dance");
+  });
+
+  it("never suggests anything outside the chosen interests", () => {
+    for (const only of INTERESTS) {
+      const p: Profile = { interests: [{ id: only.id, kind: "hobby" }], gear: [], blocked: [] };
+      for (const r of rankActivities(input({ profile: p, checkIn: { minutes: 60, budget: 3, energy: 3, place: "out" } }))) {
+        expect(r.activity.interests, `${only.id} → ${r.activity.id}`).toContain(only.id);
+      }
+    }
+  });
+
   it("excludes blocked activities and unselected categories", () => {
     const p: Profile = { interests: [{ id: "fiction", kind: "goal" }], gear: [], blocked: ["read-20-pages"] };
     const ranked = rankActivities(input({ profile: p }));

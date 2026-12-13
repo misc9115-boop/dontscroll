@@ -29,14 +29,15 @@ export default function SettingsScreen({
   onSave: (p: Profile) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<Profile>(profile);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const dirty = JSON.stringify(draft) !== JSON.stringify(profile);
+  const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
 
-  const save = async (p: Profile = draft) => {
-    setStatus("saving");
+  // Every change saves right away. The one exception: with no interests at all
+  // there's nothing to suggest, so that state is held back until one is picked.
+  const update = async (p: Profile) => {
+    setDraft(p);
+    if (p.interests.length === 0) return;
     try {
       await onSave(p);
-      setDraft(p);
       setStatus("saved");
     } catch {
       setStatus("error");
@@ -78,21 +79,32 @@ export default function SettingsScreen({
   };
 
   return (
-    <div className="animate-enter space-y-12 pb-24 lg:pt-4">
-      <h1 className="font-serif text-[44px] leading-none lg:text-[56px]">Settings</h1>
+    <div className="animate-enter space-y-12 lg:pt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h1 className="font-serif text-[44px] leading-none lg:text-[56px]">Settings</h1>
+        <p role="status" className={draft.interests.length === 0 || status === "error" ? "text-sm text-warn" : "label"}>
+          {draft.interests.length === 0
+            ? "Pick at least one interest. Not saved until you do."
+            : status === "error"
+              ? "Couldn't save that change. Try again."
+              : status === "saved"
+                ? "Saved"
+                : "Changes save automatically"}
+        </p>
+      </div>
 
       <Section title="Interests" sub={`${draft.interests.length} selected. Suggestions only come from these.`}>
-        <InterestPicker value={draft.interests} onChange={(interests) => setDraft({ ...draft, interests })} />
+        <InterestPicker value={draft.interests} onChange={(interests) => update({ ...draft, interests })} />
       </Section>
 
       {draft.interests.length > 0 && (
         <Section title="Goals" sub="Goals come up more often than hobbies.">
-          <KindPicker value={draft.interests} onChange={(interests) => setDraft({ ...draft, interests })} />
+          <KindPicker value={draft.interests} onChange={(interests) => update({ ...draft, interests })} />
         </Section>
       )}
 
       <Section title="Gear" sub="Activities that need gear you don't have are skipped.">
-        <GearPicker value={draft.gear} onChange={(gear) => setDraft({ ...draft, gear })} />
+        <GearPicker value={draft.gear} onChange={(gear) => update({ ...draft, gear })} />
       </Section>
 
       <Section title="Hidden" sub={'Activities you said "never suggest" to.'}>
@@ -105,7 +117,7 @@ export default function SettingsScreen({
                 {ACTIVITY_BY_ID[id]?.name ?? id}
                 <button
                   className="label hover:text-ink"
-                  onClick={() => save({ ...draft, blocked: draft.blocked.filter((b) => b !== id) })}
+                  onClick={() => update({ ...draft, blocked: draft.blocked.filter((b) => b !== id) })}
                 >
                   Unhide
                 </button>
@@ -134,28 +146,6 @@ export default function SettingsScreen({
         </button>
       </Section>
 
-      {(dirty || status !== "idle") && (
-        <div className="above-nav fixed inset-x-0 z-30 border-t border-line bg-bg lg:bottom-0">
-          <div className="pb-safe mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pt-3 lg:px-10">
-            <span className="text-sm text-muted">
-              {status === "error"
-                ? "Couldn't save. Try again."
-                : dirty
-                  ? draft.interests.length === 0
-                    ? "Pick at least one interest."
-                    : "You have unsaved changes."
-                  : "Saved."}
-            </span>
-            <Button
-              className="min-w-32"
-              disabled={!dirty || draft.interests.length === 0 || status === "saving"}
-              onClick={() => save()}
-            >
-              {status === "saving" ? "Saving…" : "Save"}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -83,8 +83,16 @@ const ROWS: Record<InterestId, Row[]> = {
     ["jump-rope", "Jump rope intervals", 10, 15, 0, 3, "ho", "30 seconds jumping, 30 seconds rest. Aim for 10 rounds.", { gear: ["jump-rope"] }],
     ["stair-climbs", "Stair climbs", 10, 15, 0, 3, "how", "Find a staircase and do 10 climbs up, walking back down."],
     ["tabata", "Tabata", 5, 10, 0, 3, "h", "20 seconds all-out, 10 seconds rest, 8 rounds: burpees, mountain climbers, squats."],
-    ["dance-workout", "Dance workout", 15, 30, 0, 3, "h", "Put on a playlist you love and keep moving until it ends.", NOT_LATE],
     ["shadowboxing", "Shadowboxing rounds", 10, 15, 0, 3, "h", "Three 3-minute rounds of jab-cross-hook combos with light footwork."],
+  ],
+
+  dance: [
+    ["dance-workout", "Dance workout", 15, 30, 0, 3, "h", "Put on a playlist you love and keep moving until it ends.", NOT_LATE],
+    ["dance-break", "Two-song dance break", 5, 10, 0, 2, "hw", "Two songs, full volume if you can, move however you want."],
+    ["learn-choreo", "Learn a short routine", 20, 30, 0, 3, "h", "Pick a beginner dance tutorial and learn the first 8-count section until it's smooth.", NOT_LATE],
+    ["partner-basic", "Learn a partner-dance basic", 15, 20, 0, 2, "h", "Salsa, swing, or two-step: learn the basic step solo, counting out loud."],
+    ["dance-class", "Drop-in dance class", 60, 90, 2, 3, "o", "Find a beginner drop-in class: hip-hop, salsa, contemporary, anything."],
+    ["social-dance", "Go to a social dance night", 60, 180, 1, 2, "o", "Many swing and salsa nights start with a free beginner lesson."],
   ],
 
   // ───────────── Mindfulness ─────────────
@@ -150,7 +158,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["harmony", "Learn a harmony part", 20, 30, 0, 1, "h", "Pick a song with clear harmonies and learn the second voice by ear.", NOT_LATE],
     ["record-voice", "Record yourself & listen back", 15, 20, 0, 1, "h", "Record one song, listen once, and note one thing to fix next time.", NOT_LATE],
     ["breath-support", "Breath support exercises", 10, 10, 0, 1, "h", "Hiss out slowly for as long as you can, then sustain notes on one breath."],
-    ["karaoke", "Karaoke night", 60, 120, 2, 2, "o", "Get a few people together and pick a song slightly outside your comfort zone.", { also: ["friends"] }],
+    ["karaoke", "Karaoke night", 60, 120, 2, 2, "o", "Get a few people together and pick a song slightly outside your comfort zone."],
   ],
   "music-theory": [
     ["ear-training", "Ear training drills", 10, 15, 0, 1, "how", "Practice naming intervals or chords on a free ear-training site."],
@@ -246,8 +254,8 @@ const ROWS: Record<InterestId, Row[]> = {
     ["research-paper", "Read a research paper intro", 20, 30, 0, 1, "hw", "Find a paper on something you're curious about and read the abstract and introduction."],
   ],
   audiobooks: [
-    ["audiobook-walk", "Audiobook walk", 20, 60, 0, 2, "ho", "Put on an audiobook and walk until the chapter ends.", with_(OUT, { also: ["walking"] })],
-    ["audiobook-chores", "Audiobook while you tidy", 20, 60, 0, 1, "h", "Listen to a chapter while you clean or cook.", { also: ["cleaning"] }],
+    ["audiobook-walk", "Audiobook walk", 20, 60, 0, 2, "ho", "Put on an audiobook and walk until the chapter ends.", OUT],
+    ["audiobook-chores", "Audiobook while you tidy", 20, 60, 0, 1, "h", "Listen to a chapter while you clean or cook."],
     ["audiobook-eyes-closed", "Listen with your eyes closed", 15, 30, 0, 1, "h", "Lie down and listen to one chapter with your eyes closed."],
     ["audiobook-commute", "Audiobook on the go", 15, 45, 0, 1, "o", "Swap your usual scrolling on the bus or train for a chapter."],
   ],
@@ -306,7 +314,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["paint-along", "Paint along with a tutorial", 45, 60, 0, 1, "h", "Follow a beginner painting video start to finish.", { gear: ["paints"] }],
     ["mixing-chart", "Make a color-mixing chart", 20, 30, 0, 1, "h", "Mix every pair of your paints in a grid so you know what you can make.", { gear: ["paints"] }],
     ["new-supply", "Try a new art supply", 45, 60, 2, 1, "o", "Buy something new, like charcoal, ink, or gouache, and fill a test page.", with_(DAY, { also: ["drawing"] })],
-    ["paint-class", "Painting class", 90, 150, 3, 1, "o", "Book a one-off beginner painting class nearby.", { also: ["new-people"] }],
+    ["paint-class", "Painting class", 90, 150, 3, 1, "o", "Book a one-off beginner painting class nearby."],
   ],
   photography: [
     ["photo-walk", "Photo walk with a theme", 20, 60, 0, 2, "o", "Pick a theme, like red things, shadows, or circles, and take 20 photos of it.", OUT_DAY],
@@ -472,13 +480,13 @@ const ROWS: Record<InterestId, Row[]> = {
     ["lang-shadowing", "Shadowing practice", 10, 15, 0, 2, "h", "Play a short clip of native speech and repeat it right after, matching the rhythm."],
     ["lang-exchange", "Language exchange call", 30, 60, 0, 2, "h", "Find a partner on a language-exchange site and split the time between both languages.", NOT_LATE],
     ["lang-tutor", "Book a session with a tutor", 30, 60, 2, 2, "h", "Book one conversation session with an online tutor.", NOT_LATE],
-    ["lang-order", "Order food in your target language", 30, 60, 2, 2, "o", "Visit a restaurant where you can order in the language you're learning.", { also: ["world-food"] }],
+    ["lang-order", "Order food in your target language", 30, 60, 2, 2, "o", "Visit a restaurant where you can order in the language you're learning."],
     ["lang-self-talk", "Narrate your day out loud", 10, 10, 0, 1, "h", "Describe what you're doing in your target language. Look up words you're missing."],
   ],
   "lang-listening": [
     ["lang-podcast", "Target-language podcast", 15, 30, 0, 1, "how", "Listen to a learner podcast episode. Replay any part you missed."],
     ["lang-show", "Watch a show in your target language", 30, 60, 0, 1, "h", "Use target-language subtitles. Pause to write down one new phrase."],
-    ["lang-song", "Learn a song in your target language", 20, 30, 0, 1, "h", "Read the lyrics and translation, then sing along.", { also: ["singing"] }],
+    ["lang-song", "Learn a song in your target language", 20, 30, 0, 1, "h", "Read the lyrics and translation, then sing along."],
     ["lang-radio", "Listen to target-language radio", 15, 30, 0, 1, "how", "Stream a radio station from a country that speaks it. Catch what you can."],
   ],
   "lang-reading": [
