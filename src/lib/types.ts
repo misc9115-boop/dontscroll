@@ -11,7 +11,10 @@ export type CategoryId =
   | "outdoors"
   | "social"
   | "languages"
-  | "life-skills";
+  | "life-skills"
+  | "self-care"
+  | "pets"
+  | "projects";
 
 /** A specific interest inside a category, e.g. "running" or "guitar". */
 export type InterestId = string;
@@ -27,28 +30,42 @@ export type GearId =
   | "foam-roller"
   | "bike"
   | "ball"
+  | "racket"
+  | "skates"
   // music
   | "guitar"
   | "ukulele"
   | "keyboard"
   | "drum-pad"
+  | "strings"
+  | "wind"
   // art & craft
   | "paints"
   | "yarn"
   | "sewing-kit"
   | "camera"
+  | "sewing-machine"
+  | "drawing-tablet"
   // games
   | "cards"
   | "chess-set"
   | "board-games"
   | "jigsaw"
+  | "puzzle-cube"
   // home & outdoors
   | "computer"
   | "oven"
   | "blender"
   | "garden"
   | "binoculars"
-  | "fishing-rod";
+  | "fishing-rod"
+  | "tools"
+  | "grill"
+  | "camping-gear"
+  | "car"
+  // pets
+  | "dog"
+  | "cat";
 
 export type Place = "home" | "out" | "work";
 
@@ -79,6 +96,8 @@ export interface Activity {
   light?: "day" | "dark";
   /** Not suggested between 10pm and 7am (calls, singing, visiting). */
   avoidLateNight?: boolean;
+  /** Needs winter conditions (sledding, skiing). Snowfall doesn't count as bad weather for these. */
+  winter?: boolean;
 }
 
 export type InterestKind = "goal" | "hobby";

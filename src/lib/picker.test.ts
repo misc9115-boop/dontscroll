@@ -29,8 +29,8 @@ function input(overrides: Partial<PickInput> = {}): PickInput {
 }
 
 describe("activity library", () => {
-  it("has 250+ activities with unique ids", () => {
-    expect(ACTIVITIES.length).toBeGreaterThanOrEqual(250);
+  it("has 1000+ activities with unique ids", () => {
+    expect(ACTIVITIES.length).toBeGreaterThanOrEqual(1000);
     expect(new Set(ACTIVITIES.map((a) => a.id)).size).toBe(ACTIVITIES.length);
   });
 
@@ -44,15 +44,28 @@ describe("activity library", () => {
     }
   });
 
-  it("gives every interest at least 4 activities", () => {
+  it("gives every interest at least 7 activities, some paid and some long", () => {
     for (const i of INTERESTS) {
-      const n = ACTIVITIES.filter((a) => a.interests.includes(i.id)).length;
-      expect(n, i.id).toBeGreaterThanOrEqual(4);
+      const acts = ACTIVITIES.filter((a) => a.interests[0] === i.id);
+      expect(acts.length, i.id).toBeGreaterThanOrEqual(7);
+      expect(acts.filter((a) => a.cost >= 1).length, `${i.id} paid`).toBeGreaterThanOrEqual(2);
+      expect(acts.filter((a) => a.maxMinutes >= 45).length, `${i.id} long`).toBeGreaterThanOrEqual(2);
     }
   });
 
   it("gives every interest something free, at home, in 30 minutes or less (unless it's inherently out)", () => {
-    const outOnly = new Set(["swimming", "climbing", "hiking", "exploring", "nature", "water", "new-people", "community"]);
+    const outOnly = new Set([
+      "swimming",
+      "climbing",
+      "hiking",
+      "exploring",
+      "nature",
+      "water",
+      "new-people",
+      "community",
+      "snow",
+      "day-trips",
+    ]);
     for (const i of INTERESTS) {
       if (outOnly.has(i.id)) continue;
       const ok = ACTIVITIES.some(
@@ -93,6 +106,15 @@ describe("filtering", () => {
     expect(fits(walk, input())).toBe(true);
     const rain = { ...clear, code: 63 };
     expect(fits(walk, input({ conditions: { now: NOON, weather: rain } }))).toBe(false);
+  });
+
+  it("only suggests snow activities in winter, and lets it snow", () => {
+    const sled = ACTIVITY_BY_ID["sledding"];
+    const o = { checkIn: { minutes: 60, budget: 0, energy: 3, place: "out" } } as const;
+    expect(fits(sled, input(o))).toBe(false); // June, 20°C
+    const snowing = { now: NOON, weather: { ...clear, temperatureC: -2, code: 73 } };
+    expect(fits(sled, input({ ...o, conditions: snowing }))).toBe(true);
+    expect(fits(ACTIVITY_BY_ID["brisk-walk"], input({ ...o, conditions: snowing }))).toBe(false);
   });
 
   it("respects daylight and darkness", () => {
@@ -137,7 +159,7 @@ describe("filtering", () => {
   });
 
   it("returns null when nothing fits", () => {
-    const p: Profile = { interests: [{ id: "baking", kind: "goal" }], gear: [], blocked: [] };
+    const p: Profile = { interests: [{ id: "camping", kind: "goal" }], gear: [], blocked: [] };
     const i = input({ profile: p, checkIn: { minutes: 5, budget: 0, energy: 1, place: "work" } });
     expect(pickActivity(i)).toBeNull();
   });
@@ -241,6 +263,24 @@ describe("balance", () => {
     }
   });
 
+  it("spends the budget you set", () => {
+    const random = seeded(11);
+    for (const budget of [1, 2, 3] as const) {
+      let paid = 0;
+      for (let n = 0; n < 200; n++) {
+        const a = pickActivity(input({ random, checkIn: { minutes: 60, budget, energy: 3, place: "out" } }))!.activity;
+        expect(a.cost, a.id).toBeLessThanOrEqual(budget);
+        if (a.cost >= 1) paid++;
+      }
+      expect(paid, `budget ${budget}`).toBe(200);
+    }
+  });
+
+  it("still finds free things on a budget when nothing paid fits", () => {
+    const p: Profile = { interests: [{ id: "breathwork", kind: "goal" }], gear: [], blocked: [] };
+    expect(pickActivity(input({ profile: p, checkIn: { minutes: 5, budget: 3, energy: 1, place: "work" } }))).not.toBeNull();
+  });
+
   it("falls back to shorter things when nothing long fits", () => {
     const p: Profile = { interests: [{ id: "gratitude", kind: "goal" }], gear: [], blocked: [] };
     expect(pickActivity(input({ profile: p, checkIn: { minutes: 60, budget: 0, energy: 1, place: "home" } }))).not.toBeNull();
@@ -249,8 +289,11 @@ describe("balance", () => {
   it("only uses gear you have with you", () => {
     const p: Profile = { interests: [{ id: "guitar", kind: "goal" }], gear: ["guitar"], blocked: [] };
     const home = { minutes: 30, budget: 0, energy: 2, place: "home" } as const;
-    expect(pickActivity(input({ profile: p, checkIn: home }))).not.toBeNull();
-    expect(pickActivity(input({ profile: p, checkIn: { ...home, away: ["guitar"] } }))).toBeNull();
+    const withIt = rankActivities(input({ profile: p, checkIn: home }));
+    const without = rankActivities(input({ profile: p, checkIn: { ...home, away: ["guitar"] } }));
+    expect(withIt.some((r) => r.activity.gear?.includes("guitar"))).toBe(true);
+    expect(without.length).toBeGreaterThan(0);
+    expect(without.some((r) => r.activity.gear?.includes("guitar"))).toBe(false);
   });
 });
 

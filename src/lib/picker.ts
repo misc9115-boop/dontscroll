@@ -72,6 +72,19 @@ export function isBadWeather(w: Weather): boolean {
   return w.code >= 51 || w.temperatureC < -5 || w.temperatureC > 35;
 }
 
+/** Snowfall without rain or storms (WMO 71–77 snow, 85–86 snow showers). */
+const isSnowing = (w: Weather) => (w.code >= 71 && w.code <= 77) || w.code === 85 || w.code === 86;
+
+/**
+ * Cold enough for snow activities. With weather: near or below freezing.
+ * Without it, fall back to northern-hemisphere winter months.
+ */
+export function isWinter(conditions: Conditions): boolean {
+  if (conditions.weather) return conditions.weather.temperatureC <= 3;
+  const m = conditions.now.getMonth();
+  return m >= 10 || m <= 2;
+}
+
 export function availableMinutes(minutes: TimeOption): number {
   return minutes === 60 ? 180 : minutes;
 }
@@ -100,7 +113,11 @@ export function fits(activity: Activity, input: Omit<PickInput, "activities">): 
     if (!activity.gear.every((g) => have.includes(g))) return false;
   }
 
-  if (activity.outdoor && conditions.weather && isBadWeather(conditions.weather)) return false;
+  if (activity.winter && !isWinter(conditions)) return false;
+  if (activity.outdoor && conditions.weather && isBadWeather(conditions.weather)) {
+    const snowDay = activity.winter && isSnowing(conditions.weather) && conditions.weather.temperatureC >= -15;
+    if (!snowDay) return false;
+  }
   const dark = isDark(conditions);
   if (activity.light === "day" && dark) return false;
   if (activity.light === "dark" && !dark) return false;
@@ -233,7 +250,7 @@ function interestWeight(interest: InterestId, ctx: Ctx): number {
   return Math.exp(0.8 * s);
 }
 
-function activityScore(activity: Activity, ctx: Ctx, rand: () => number): number {
+function activityScore(activity: Activity, ctx: Ctx): number {
   const { input, stats } = ctx;
   const now = input.conditions.now.getTime();
   // An hour+ counts as an hour here: anything that can fill 60 minutes is a full fit.
@@ -247,11 +264,11 @@ function activityScore(activity: Activity, ctx: Ctx, rand: () => number): number
   const last = stats.lastDoneActivity[activity.id];
   if (last === undefined) s += 0.5;
   else if (now - last < 2 * DAY_MS) s -= 2;
+  // With a budget, lean toward using it.
+  if (input.checkIn.budget > 0) s += 0.75 * (activity.cost / input.checkIn.budget);
   // Recently skipped or shown.
   s -= Math.min((stats.recentSkips[activity.id] ?? 0) * 1.5, 4);
-  if (stats.recentlyShown.has(activity.id)) s -= 1;
-  // A little randomness so it doesn't feel robotic.
-  s += rand() * 1.5;
+  if (stats.recentlyShown.has(activity.id)) s -= 1.5;
   return s;
 }
 
@@ -278,33 +295,75 @@ const LENGTH_TIERS: Record<TimeOption, number[]> = {
   60: [45, 30, 0],
 };
 
-/** Keep activities long enough for the time chosen, as long as that still leaves some variety. */
-export function preferLonger(candidates: Activity[], minutes: TimeOption, chosen: Set<InterestId>): Activity[] {
+/**
+ * Narrow candidates by the first rule in `tiers` that still leaves some
+ * variety: activities from at least 3 of your interests (or all of them if
+ * fewer fit) that you haven't just been shown. The last tier should accept
+ * everything.
+ */
+function narrow(
+  candidates: Activity[],
+  chosen: Set<InterestId>,
+  tiers: ((a: Activity) => boolean)[],
+  fresh: (a: Activity) => boolean = () => true,
+): Activity[] {
   const interestsOf = (acts: Activity[]) => new Set(acts.flatMap((a) => a.interests.filter((i) => chosen.has(i))));
-  const variety = Math.min(3, interestsOf(candidates).size);
-  for (const min of LENGTH_TIERS[minutes]) {
-    const long = candidates.filter((a) => a.maxMinutes >= min);
-    if (long.length > 0 && interestsOf(long).size >= variety) return long;
+  const pool = candidates.some(fresh) ? candidates.filter(fresh) : candidates;
+  const variety = Math.min(3, interestsOf(pool).size);
+  for (const keep of tiers) {
+    const kept = candidates.filter(keep);
+    const keptFresh = kept.filter(fresh);
+    if (keptFresh.length > 0 && interestsOf(keptFresh).size >= variety) return kept;
   }
   return candidates;
 }
 
+const lengthTiers = (minutes: TimeOption) =>
+  LENGTH_TIERS[minutes].map((min) => (a: Activity) => a.maxMinutes >= min);
+
+/**
+ * Time and budget together. Long enough for the time you have, as long as that
+ * leaves some variety. Setting a budget means you want to spend it, so paid
+ * things that fit your time come first, then shorter paid things (but not the
+ * very shortest when you have a while), and free things only when nothing paid
+ * fits.
+ */
+export function preferFit(
+  candidates: Activity[],
+  minutes: TimeOption,
+  budget: CheckIn["budget"],
+  chosen: Set<InterestId>,
+  fresh?: (a: Activity) => boolean,
+): Activity[] {
+  const lengths = lengthTiers(minutes);
+  if (budget === 0) return narrow(candidates, chosen, lengths, fresh);
+  const paid: ((a: Activity) => boolean)[] = [];
+  // $50+: things in the $10–50 range first.
+  if (budget === 3) paid.push((a) => a.cost >= 2);
+  paid.push((a) => a.cost >= 1);
+  const paidLengths = lengths.length > 1 ? lengths.slice(0, -1) : lengths;
+  const tiers = paid.flatMap((p) => paidLengths.map((l) => (a: Activity) => p(a) && l(a)));
+  return narrow(candidates, chosen, [...tiers, ...lengths], fresh);
+}
+
 function context(input: PickInput): Ctx {
   const chosen = new Map(input.profile.interests.map((i) => [i.id, i.kind]));
+  const stats = buildStats(input);
   const fitting = input.activities.filter((a) => fits(a, input));
-  const candidates = preferLonger(fitting, input.checkIn.minutes, new Set(chosen.keys()));
-  return { input, stats: buildStats(input), chosen, byInterest: groupByInterest(candidates, chosen) };
+  const fresh = (a: Activity) => !stats.recentlyShown.has(a.id);
+  const ids = new Set(chosen.keys());
+  const candidates = preferFit(fitting, input.checkIn.minutes, input.checkIn.budget, ids, fresh);
+  return { input, stats, chosen, byInterest: groupByInterest(candidates, chosen) };
 }
 
 /** Every activity that fits right now, best first. Mostly useful for checks and tests. */
 export function rankActivities(input: PickInput): Pick[] {
-  const rand = input.random ?? Math.random;
   const ctx = context(input);
   const seen = new Map<string, Pick>();
   for (const [interest, acts] of ctx.byInterest) {
     const w = Math.log(interestWeight(interest, ctx) * categoryWeight(INTEREST_BY_ID[interest].category, ctx));
     for (const a of acts) {
-      const score = w + activityScore(a, ctx, rand);
+      const score = w + activityScore(a, ctx);
       const prev = seen.get(a.id);
       if (!prev || score > prev.score) seen.set(a.id, { activity: a, score, reason: reasonFor(a, interest, ctx) });
     }
@@ -327,10 +386,12 @@ export function pickActivity(input: PickInput): Pick | null {
     interests.map((i) => ({ item: i, weight: interestWeight(i, ctx) })),
     rand(),
   );
-  const best = ctx.byInterest
-    .get(interest)!
-    .map((a) => ({ a, s: activityScore(a, ctx, rand) }))
-    .reduce((x, y) => (y.s > x.s ? y : x));
+  // Better fits are more likely, but anything that fits can come up.
+  const scored = ctx.byInterest.get(interest)!.map((a) => ({ a, s: activityScore(a, ctx) }));
+  const best = weightedPick(
+    scored.map((x) => ({ item: x, weight: Math.exp(1.2 * x.s) })),
+    rand(),
+  );
   return { activity: best.a, score: best.s, reason: reasonFor(best.a, interest, ctx) };
 }
 

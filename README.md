@@ -4,9 +4,9 @@ One good thing to do instead of scrolling. You tell it how much time, money and 
 
 ## Features
 
-- **Onboarding:** pick specific interests (Running, Guitar, Baking, Chess, Video games… 81 across 13 categories, about 390 activities), mark the ones that are **goals** (suggested more often), and check off gear you own (27 items: weights, yoga mat, ukulele, deck of cards, camera…).
+- **Onboarding:** pick specific interests (Running, Guitar, Baking, Chess, Video games… 144 across 16 categories, about 1,570 activities), mark the ones that are **goals** (suggested more often), and check off gear you own (40 items: weights, yoga mat, ukulele, deck of cards, camera, grill, dog…).
 - **Check-in:** time (5 / 15 / 30 / 60+ min), budget ($0 / $10 / $20 / $50+), energy, where you are, and which of your gear you have with you right now. Time of day and weather (via Open-Meteo, optional) are detected automatically.
-- **One decision:** picks a category first, then one of your interests in it, then the best activity, so no single area (like workouts) takes over. Favors neglected interests and goals, avoids anything shown in the last day and recent skips, and filters out anything that doesn't fit (gear, weather, daylight, late-night calls…).
+- **One decision:** picks a category first, then one of your interests in it, then the best activity, so no single area (like workouts) takes over. Time and budget steer it: an hour gets things that fill an hour, and setting a budget gets paid things (classes, rentals, events) unless nothing paid fits. Favors neglected interests and goals, avoids anything shown in the last day and recent skips, and filters out anything that doesn't fit (gear, weather, daylight, late-night calls…).
 - **Skip with a reason:** "too tired" lowers energy, "not enough time" shortens time, "too expensive" lowers budget, "not feeling it" steers away from that interest, and "never" hides the activity (undo in Settings).
 - **Did it:** optional minutes and a note, saved to your history.
 - **Log:** total done, time logged, last 7 days, per-interest bars, a goal that needs attention, and recent history (short lists with "Show all").
@@ -39,7 +39,7 @@ Everything is saved in the browser on each device (localStorage). There are no a
 
 | Path | What it is |
 |---|---|
-| `src/lib/activities.ts` | The activity library, grouped by interest (add or edit activities here) |
+| `src/lib/activities/` | The activity library: one file per category, grouped by interest (add or edit activities here) |
 | `src/lib/catalog.ts` | Categories, interests, gear, check-in options, skip reasons |
 | `src/lib/picker.ts` | Filtering, scoring, and skip handling |
 | `src/lib/store/local.ts` | On-device storage, backup export/import |
