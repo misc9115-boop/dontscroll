@@ -17,6 +17,8 @@ const rows: Rows = {
     ["dog-park-visit", "Dog park trip", 30, 60, 0, 3, "o", "Take your dog to an off-leash park. Watch the first few minutes to make sure the play stays friendly.", with_(OUT_DAY, DOG)],
     ["dog-self-wash", "Self-service dog wash", 30, 45, 2, 2, "o", "Take your dog to a self-service dog wash. They supply the tub, shampoo, and dryer; bring towels and treats.", with_(NOT_LATE, DOG)],
     ["dog-training-class", "Dog training class", 45, 60, 3, 2, "o", "Book a first session of a local obedience or agility class. Bring small treats and a dog that skipped its last meal.", with_(NOT_LATE, DOG)],
+    ["dog-jog-together", "Jog with your dog", 20, 30, 0, 3, "o", "Jog an easy route with your dog on a short lead, letting them sniff during a walking warm-up first. Skip it on hot days and bring water.", with_(OUT, DOG, { also: ["running"] })],
+    ["dog-hilly-hike", "Hilly hike with your dog", 90, 180, 0, 3, "o", "Take your dog on a hilly trail that allows dogs. Carry water and a bowl for both of you, and keep them leashed where signs say so.", with_(OUT_DAY, DOG, { also: ["hiking"] })],
   ],
   cat: [
     ["cat-slow-blink-sit", "Quiet time with your cat", 10, 15, 0, 1, "h", "Sit in your cat's favorite room with no phone and let them come to you. Slow-blink when they look at you.", CAT],
@@ -30,6 +32,9 @@ const rows: Rows = {
     ["cat-grass-pot", "Grow cat grass", 10, 15, 1, 1, "h", "Plant a pot of cat grass seeds, water it, and keep it on a sunny sill. It's usually ready in about a week.", CAT],
     ["cat-window-bird-feeder", "Bird TV for your cat", 20, 30, 2, 1, "h", "Hang a small bird feeder outside a window and put a shelf or chair there for your cat to watch from.", CAT],
     ["cat-harness-training", "Harness training", 10, 15, 2, 1, "h", "Get a cat harness and let your cat wear it indoors for a few minutes with treats. Build up over a week before trying outside.", CAT],
+    ["cat-vigorous-wand-session", "Vigorous wand-toy session", 15, 20, 0, 3, "h", "Drag a wand toy across the floor, over furniture, and up walls, moving around the room yourself so your cat sprints and leaps. Wind down slowly and finish with food.", CAT],
+    ["cat-rescue-cleaning-shift", "Cat rescue cleaning shift", 120, 180, 0, 3, "o", "Sign up for a volunteer shift at a cat rescue: scrubbing pens, hauling litter and laundry, then time socializing the cats.", NOT_LATE],
+    ["cat-agility-course", "Cat agility course", 15, 20, 0, 2, "h", "Set up chairs, boxes, and a broom handle across two books, then lead your cat through with a wand toy, moving quickly yourself. Change the course every few rounds.", CAT],
   ],
   animals: [
     ["learn-local-animal-tracks", "Learn five animal tracks", 15, 20, 0, 1, "hw", "Look up the tracks of five animals that live near you, then look for them on your next walk."],
@@ -44,6 +49,8 @@ const rows: Rows = {
     ["garden-bird-feeder", "Put up a bird feeder", 15, 30, 2, 1, "ho", "Buy a feeder and seed and hang it where you can see it from a window and cats can't reach it.", OUT],
     ["cat-cafe-visit", "Visit a cat café", 45, 60, 2, 1, "o", "Book a slot at a cat café, order a drink, and sit quietly so the cats come to you. Many are up for adoption.", NOT_LATE],
     ["zoo-aquarium-visit", "Zoo or aquarium visit", 120, 240, 3, 2, "o", "Spend a few hours at a zoo or aquarium. Pick three animals and stay at each for 10 minutes to watch what they do.", DAY],
+    ["animals-shelter-dog-jog", "Run with a shelter dog", 30, 60, 0, 3, "o", "Ask your local shelter if they run a dog-jogging program. After the orientation, take a shelter dog on an easy run.", with_(OUT_DAY, NOT_LATE, { also: ["running"] })],
+    ["animals-farm-sanctuary-day", "Farm sanctuary work day", 180, 300, 0, 3, "o", "Volunteer for a day at a farm animal sanctuary: mucking out stalls, hauling hay and water, and mending fences. Wear boots and work gloves.", with_(OUT_DAY, NOT_LATE)],
   ],
 };
 

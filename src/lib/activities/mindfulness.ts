@@ -14,6 +14,10 @@ const rows: Rows = {
     ["sound-meditation", "Listening meditation", 10, 10, 0, 1, "how", "Close your eyes and follow sounds from the farthest to the nearest. Don't name them, just notice them start and stop."],
     ["meditation-drop-in-class", "Meditation drop-in class", 45, 60, 2, 1, "o", "Find a drop-in sit at a local meditation center or studio. Arrive 10 minutes early and tell the teacher it's your first time.", NOT_LATE],
     ["meditation-half-day-retreat", "Half-day meditation retreat", 180, 240, 3, 1, "o", "Book a half-day retreat at a local meditation center. Most alternate 30 minutes sitting with 15 minutes of walking.", NOT_LATE],
+    ["meditation-running-breath-count", "Running meditation", 20, 40, 0, 3, "o", "Run at a steady pace with no headphones, counting each exhale from 1 to 10 and starting over. When your mind wanders, come back to the count.", with_(OUT, { also: ["running"] })],
+    ["meditation-shaking-practice", "Shaking meditation", 10, 15, 0, 3, "h", "Stand and shake your whole body hard, from the knees up, for seven minutes until you are breathing heavily. Then stand still with eyes closed for five minutes and watch your breath settle."],
+    ["meditation-brisk-walk-steps", "Brisk walking meditation", 20, 30, 0, 2, "o", "Walk briskly and match your breath to your steps, in for 4 and out for 4. Each time a thought pulls you away, return to the feel of your feet.", OUT],
+    ["meditation-conscious-dance-class", "Moving meditation class", 60, 90, 2, 3, "o", "Find a conscious dance or moving meditation class nearby. There are no steps to learn: you move freely, no talking, and finish with a few minutes of stillness.", with_(NOT_LATE, { also: ["dance"] })],
   ],
   breathwork: [
     ["box-breathing", "Box breathing", 5, 5, 0, 1, "how", "Breathe in 4, hold 4, out 4, hold 4. Repeat for five minutes."],
@@ -27,6 +31,8 @@ const rows: Rows = {
     ["long-breath-practice", "Long breath practice", 30, 45, 0, 1, "h", "Set 30 minutes: 10 of box breathing, 10 of breathing in 5 and out 5, then 10 lying down breathing normally."],
     ["breathwork-class", "Breathwork class", 45, 75, 2, 2, "o", "Join a guided breathwork class at a local studio. Tell the teacher about any health conditions before you start.", NOT_LATE],
     ["breathwork-workshop", "Breathing workshop", 90, 120, 3, 1, "o", "Sign up for a two-hour breathing workshop at a yoga studio. Write down the two techniques you liked most to use at home.", NOT_LATE],
+    ["breathwork-nose-breathing-run", "Nose-breathing run", 20, 30, 0, 3, "o", "Run at whatever pace lets you breathe only through your nose. If you have to open your mouth, slow down until you can close it again.", with_(OUT, { also: ["running"] })],
+    ["breathwork-recovery-intervals", "Breath recovery intervals", 10, 15, 0, 3, "h", "Do 30 seconds of fast high knees or jumping jacks, then breathe in for 4 and out for 6 until your breath settles. Repeat for six rounds."],
   ],
   reflection: [
     ["journal-checkin", "Journal check-in", 10, 20, 0, 1, "hw", "Answer: How do I feel? What do I need? What's one thing I'll do about it?", { also: ["journaling"] }],
@@ -40,6 +46,9 @@ const rows: Rows = {
     ["reflection-question-walk", "Walk with one question", 20, 40, 0, 2, "o", "Pick one question you're stuck on. Walk for 20 minutes without headphones and let your mind work on it.", OUT],
     ["reflection-cafe-review", "Month review at a café", 45, 60, 1, 1, "o", "Take a notebook to a café, order one drink, and go through the past month: what you did, what mattered, what to drop.", NOT_LATE],
     ["guided-reflection-journal", "Start a guided journal", 20, 30, 2, 1, "ho", "Pick up a guided reflection journal from a bookstore and do the first entry today, then put it by your bed."],
+    ["reflection-question-run", "Reflective run", 20, 40, 0, 3, "o", "Before you go, pick one question about your week. Run with no headphones and let it turn over, then write your answer down as soon as you get back.", with_(OUT, { also: ["running"] })],
+    ["reflection-hike-review", "Hike and review", 90, 180, 0, 3, "o", "Take a hilly hike and think through the past few months: what is working, what is not. At the top or the end, write down three takeaways.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["reflection-pace-it-out", "Pace and talk it through", 10, 20, 0, 2, "h", "Pick one decision you are stuck on and walk laps of your home saying the options out loud. When you stop, write down what you decided."],
   ],
   gratitude: [
     ["gratitude-three", "Three good things", 5, 5, 0, 1, "how", "Write down three things that went well today and why."],
@@ -53,6 +62,8 @@ const rows: Rows = {
     ["thank-you-card-mail", "Mail a thank-you card", 15, 20, 1, 1, "ho", "Buy a card and a stamp, write five honest lines of thanks to someone, and post it today."],
     ["gratitude-treat", "Treat someone who helps you", 10, 20, 2, 2, "ow", "Buy coffee or a small treat for someone who makes your week easier, like a coworker or neighbor, and tell them why.", NOT_LATE],
     ["gratitude-dinner", "Thank-you dinner", 60, 120, 3, 2, "ho", "Cook or buy dinner for someone you're grateful for. At some point, tell them plainly what they've done for you.", NOT_LATE],
+    ["gratitude-run-minutes", "Gratitude run", 20, 30, 0, 3, "o", "Run at a pace that leaves you breathing hard, and each minute name one person or thing you are thankful for. Write down your favorite three after.", with_(OUT, { also: ["running"] })],
+    ["gratitude-hard-help", "Thank someone with hard work", 60, 120, 0, 3, "o", "Offer an hour of physical help to someone who has helped you, like raking leaves, shoveling snow, or carrying boxes on moving day.", with_(NOT_LATE, { also: ["kindness"] })],
   ],
   unplugging: [
     ["tea-ritual", "Phone-free tea ritual", 15, 15, 0, 1, "h", "Make tea or coffee slowly and drink it with no screen in sight."],
@@ -66,6 +77,9 @@ const rows: Rows = {
     ["phone-free-outing", "Leave the phone at home", 60, 180, 0, 2, "o", "Go to a park, library, or market for an hour or more without your phone. Take a watch and a little cash."],
     ["phone-free-cafe", "Café with no phone", 30, 45, 1, 1, "o", "Go to a café with a book or notebook. Leave your phone in your bag until you've finished your drink.", NOT_LATE],
     ["phone-free-museum", "Museum with no photos", 60, 120, 2, 1, "o", "Visit a museum or gallery with your phone on airplane mode. Pick five pieces and spend a few minutes with each.", NOT_LATE],
+    ["unplugging-phone-free-run", "Phone-free run", 20, 45, 0, 3, "o", "Leave your phone at home and run a route you know well. Use a watch to time it, or skip timing altogether.", with_(OUT, { also: ["running"] })],
+    ["unplugging-offline-hike", "Offline hike", 120, 240, 0, 3, "o", "Hike a marked trail with a paper map and your phone switched off in your pack for emergencies only. Tell someone your route first.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["unplugging-phone-off-clean", "Phone-off room reset", 30, 60, 0, 2, "h", "Put your phone in a drawer, put on a record or the radio, and clean one room top to bottom: dust, vacuum, and mop."],
   ],
   relaxation: [
     ["muscle-relax", "Progressive muscle relaxation", 10, 15, 0, 1, "h", "Tense each muscle group for 5 seconds, then release, from feet to face."],
@@ -78,6 +92,9 @@ const rows: Rows = {
     ["sauna-session", "Sauna session", 45, 90, 2, 1, "o", "Go to a public sauna or bathhouse. Do two or three rounds of 10 minutes in the heat, with a cool rinse and water between."],
     ["sound-bath", "Sound bath", 45, 75, 2, 1, "o", "Find a sound bath at a local studio or wellness center. Bring a blanket and lie still while they play.", NOT_LATE],
     ["float-tank", "Float tank session", 60, 90, 3, 1, "o", "Book a 60-minute float at a local float center. Shower first, use the earplugs they give you, and let your arms drift.", NOT_LATE],
+    ["relaxation-sweat-then-release", "Work hard, then let go", 30, 30, 0, 3, "h", "Do 20 minutes of hard bodyweight exercise like squats, lunges, and burpees, then lie on the floor for 10 minutes and relax each muscle group from feet to face."],
+    ["relaxation-swim-sauna", "Swim and sauna", 60, 90, 2, 3, "o", "Swim steady laps at a public pool for 20 to 30 minutes, then rest in the sauna or warm pool. Drink water before you leave.", with_(NOT_LATE, { also: ["swimming"] })],
+    ["relaxation-dance-then-lie-down", "Dance, then lie down", 10, 15, 0, 2, "h", "Put on three songs you love and dance until you are warm, then lie flat on the floor for the length of one slow song."],
   ],
   "tai-chi": [
     ["tai-chi-beginner-video", "Tai chi for beginners", 15, 20, 0, 1, "h", "Follow a free beginner tai chi video for the first few moves. Repeat each one five times, slowly."],
@@ -90,6 +107,8 @@ const rows: Rows = {
     ["tai-chi-park-group", "Join a park tai chi group", 45, 60, 0, 2, "o", "Many parks have free morning tai chi groups. Show up, stand at the back, and follow along.", OUT_DAY],
     ["tai-chi-drop-in-class", "Tai chi drop-in class", 45, 60, 2, 2, "o", "Try a drop-in class at a local studio or community center. Wear loose clothes and flat shoes.", NOT_LATE],
     ["qigong-workshop", "Qigong workshop", 90, 180, 3, 2, "o", "Sign up for a half-day tai chi or qigong workshop. Write down one short sequence to practice at home.", NOT_LATE],
+    ["tai-chi-low-stance-form", "Low-stance form", 20, 30, 0, 3, "h", "Go through the moves you know three times in a row with your knees deeply bent. Your legs should burn; rise up a little if your knees complain."],
+    ["tai-chi-chen-style-class", "Chen-style tai chi class", 60, 90, 2, 3, "o", "Try a drop-in Chen-style class, which mixes slow moves with fast bursts and low stances. Wear flat shoes and bring water.", with_(NOT_LATE, { also: ["martial-arts"] })],
   ],
   "mindful-nature": [
     ["nature-sit-spot", "Sit spot", 15, 20, 0, 1, "o", "Pick one spot outside near home and sit there for 15 minutes. Come back each week and notice what changed.", OUT],
@@ -103,6 +122,10 @@ const rows: Rows = {
     ["nature-reserve-loop", "Nature reserve loop", 60, 120, 1, 2, "o", "Pay the entry or parking at a nature reserve and walk one loop with no headphones.", OUT_DAY],
     ["botanic-garden-visit", "Botanic garden visit", 60, 120, 2, 1, "o", "Spend an hour at a botanic garden or greenhouse. Pick one section and sit with it for 15 minutes.", DAY],
     ["guided-forest-bathing", "Guided forest bathing", 90, 150, 3, 1, "o", "Book a guided forest bathing walk with a local guide or nature center. Expect slow walking and long pauses.", with_(OUT_DAY, NOT_LATE)],
+    ["mindful-nature-trail-run", "Trail run", 30, 60, 0, 3, "o", "Run an unpaved trail in a park or woods without headphones. Slow down on roots and rocks, and look up at the trees when the path is clear.", with_(OUT_DAY, { also: ["running"] })],
+    ["mindful-nature-summit-hike", "Hike to a view", 120, 240, 0, 3, "o", "Pick a hill with a view and hike to the top at a pace that makes you breathe hard. Sit for 15 minutes at the top before you head down.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["mindful-nature-litter-loop", "Park litter loop", 30, 60, 0, 2, "o", "Take gloves and a bag to a park or beach and walk a loop picking up litter. Notice how the place looks when you are done.", OUT_DAY],
+    ["mindful-nature-barefoot-moves", "Move on the grass", 10, 20, 0, 2, "ho", "Go out to a yard or nearby patch of grass and do 10 minutes of slow lunges, squats, and arm circles barefoot, paying attention to the air and sounds.", OUT],
   ],
 };
 

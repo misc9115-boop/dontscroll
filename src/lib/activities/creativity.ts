@@ -1,4 +1,4 @@
-import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
+import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, WINTER, with_ } from "./helpers";
 
 /** Art & Craft activities, grouped by main interest. */
 const rows: Rows = {
@@ -14,6 +14,10 @@ const rows: Rows = {
     ["drawing-room-perspective", "Draw a room in perspective", 30, 45, 0, 1, "hw", "Mark two vanishing points on a horizon line and draw the corner of the room you're in with a pencil and ruler."],
     ["drawing-cafe-people", "Sketch people in a café", 20, 45, 1, 1, "o", "Buy a coffee, sit by the window, and do two-minute sketches of people. Don't wait for them to stay still.", NOT_LATE],
     ["drawing-life-session", "Drop-in life drawing", 90, 150, 2, 2, "o", "Find a drop-in figure drawing session nearby. Bring a large pad and charcoal, and keep the short poses loose.", NOT_LATE],
+    ["drawing-wall-sheet", "Draw big at the wall", 20, 30, 0, 2, "h", "Tape a large sheet of paper or flattened cardboard to the wall and draw a still life standing up, using your whole arm from the shoulder."],
+    ["drawing-two-hand-kinetic", "Two-handed drawing to music", 10, 15, 0, 3, "h", "Tape a wall-wide sheet up, hold charcoal or crayons in both hands, and make big sweeping marks to fast music, moving your whole body across the sheet."],
+    ["drawing-sketch-hike", "Sketch hike", 60, 120, 0, 3, "o", "Hike a hilly trail at a steady pace and stop at each viewpoint for a 3-minute sketch. Keep the stops short so you stay warm.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["drawing-chalk-mural", "Chalk a sidewalk mural", 30, 60, 1, 2, "o", "Buy a box of sidewalk chalk and draw a scene at least 10 feet across on a driveway or path. Step back often to check proportions.", OUT_DAY],
   ],
   painting: [
     ["watercolor", "Watercolor session", 30, 60, 0, 1, "h", "Paint a simple landscape: sky wash, horizon, one tree.", { gear: ["paints"] }],
@@ -28,6 +32,9 @@ const rows: Rows = {
     ["painting-plein-air", "Paint outdoors", 45, 90, 0, 2, "o", "Take a small kit to a park and paint one view in under an hour. Simplify it to five big shapes first.", with_(OUT_DAY, { gear: ["paints"] })],
     ["painting-acrylic-pour", "Try an acrylic pour", 45, 60, 2, 2, "h", "Buy a small canvas, three acrylics, and pouring medium. Thin each color with medium, layer them in a cup, and flip it onto the canvas over a covered table."],
     ["painting-museum-study", "Study one painting at a museum", 30, 60, 1, 1, "o", "Spend 20 minutes with one painting. Sketch its main shapes and note the three colors it is built on.", DAY],
+    ["painting-wall-mural", "Paint a mural on a wall", 120, 240, 3, 3, "h", "Sketch a simple design on one wall in chalk, then block it in with rollers and big brushes, moving up and down a step stool. Cover the floor first.", { also: ["decor"] }],
+    ["painting-hike-plein-air", "Hike and paint the view", 90, 180, 0, 3, "o", "Hike to a viewpoint with a small paint kit and water in your pack, paint one quick study at the top, and hike back down.", with_(OUT_DAY, { gear: ["paints"], also: ["hiking"] })],
+    ["painting-floor-abstract", "Paint a big abstract on the floor", 30, 60, 0, 2, "h", "Lay a big sheet of cardboard or canvas on a covered floor and paint an abstract with wide brushes, moving around all four sides as you work.", { gear: ["paints"] }],
   ],
   "digital-art": [
     ["digital-phone-doodle", "Draw on your phone", 5, 15, 0, 1, "how", "Open a free drawing app and draw what's on the table in front of you with your finger. Keep it loose."],
@@ -41,6 +48,8 @@ const rows: Rows = {
     ["digital-brush-pack", "Buy and test a brush set", 30, 45, 1, 1, "h", "Buy one inexpensive brush set from an independent artist and fill a test page: line, fill, texture, and blend.", { gear: ["drawing-tablet"] }],
     ["digital-paid-course", "Start a digital painting course", 60, 120, 2, 1, "h", "Buy a short beginner course in digital painting and finish the first two lessons, painting along.", { gear: ["drawing-tablet"] }],
     ["digital-illustration-workshop", "Digital illustration workshop", 90, 180, 3, 2, "o", "Book a beginner workshop at a library, college, or makerspace. Most lend tablets for the session."],
+    ["digital-act-out-reference", "Act out animation reference", 15, 20, 0, 3, "h", "Film yourself doing a jump, a punch, and a run in place, ten takes each. Step through the frames to plan the key poses for an animation."],
+    ["digital-texture-hike", "Texture-hunting hike", 45, 90, 0, 3, "o", "Hike a long loop at a brisk pace and photograph 30 textures, like bark, rust, stone, and moss, to use as brushes and overlays later.", with_(OUT_DAY, { also: ["hiking"] })],
   ],
   photography: [
     ["photo-walk", "Photo walk with a theme", 20, 60, 0, 2, "o", "Pick a theme, like red things, shadows, or circles, and take 20 photos of it.", OUT_DAY],
@@ -55,6 +64,8 @@ const rows: Rows = {
     ["photo-window-portraits", "Window-light portraits", 30, 45, 0, 2, "h", "Seat a friend beside a window and take 30 portraits. Move yourself around them, not the light.", with_(DAY, NOT_LATE)],
     ["photo-film-roll", "Shoot a roll of film", 60, 90, 3, 2, "o", "Buy a single-use film camera, shoot all the frames on one walk, and drop it off for developing on the way home.", OUT_DAY],
     ["photo-workshop", "Photography workshop", 120, 180, 3, 2, "o", "Book a beginner photo walk or workshop led by a local photographer.", DAY],
+    ["photography-photo-hike", "Fast-paced photo hike", 60, 120, 0, 3, "o", "Hike a hilly trail at a brisk pace and cover at least 4 miles, stopping only for shots worth it: one or two per viewpoint.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["photography-bike-ride", "Photo ride", 60, 120, 0, 3, "o", "Ride a long loop through areas you rarely see, stop every couple of miles, and take five photos at each stop before riding on.", with_(OUT_DAY, { gear: ["bike"], also: ["cycling"] })],
   ],
   video: [
     ["video-one-minute-day", "Film a one-minute day", 10, 15, 0, 1, "how", "Take ten 3-second clips of what's around you and cut them together in a free editing app on your phone."],
@@ -68,6 +79,9 @@ const rows: Rows = {
     ["video-mini-documentary", "Two-minute mini documentary", 60, 120, 0, 2, "ho", "Pick a person or place, record a short interview, film ten shots to go with it, and edit it down to two minutes.", NOT_LATE],
     ["video-clip-mic", "Try a clip-on mic", 30, 45, 2, 1, "ho", "Buy an inexpensive clip-on microphone for your phone and record one minute talking to camera with and without it."],
     ["video-filmmaking-workshop", "Filmmaking workshop", 120, 240, 3, 2, "o", "Book a beginner filmmaking or editing workshop at a community media center or college."],
+    ["video-tracking-shots", "Running tracking shots", 20, 30, 0, 3, "o", "Have a friend run a loop while you jog beside them filming at chest height with soft knees. Do ten takes and keep the smoothest one.", OUT_DAY],
+    ["video-hike-film", "Film a hike", 60, 120, 0, 3, "o", "Hike a trail at a steady pace and film short clips along the way: your feet, the views, the top. Edit them into a 1-minute film at home.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["video-one-take-music-video", "One-take music video", 30, 45, 0, 2, "h", "Pick a song and film a one-take music video of yourself moving through your home. Rehearse the route until the whole take runs clean.", NOT_LATE],
   ],
   fiber: [
     ["knit-crochet", "Knit or crochet a few rows", 20, 60, 0, 1, "h", "Work on your current project, or start a simple dishcloth.", { gear: ["yarn"] }],
@@ -81,6 +95,10 @@ const rows: Rows = {
     ["yarn-knit-night", "Go to a knitting night", 60, 120, 1, 1, "o", "Find a knit-and-crochet meetup at a yarn shop, café, or library. Bring your project and ask one person about theirs.", with_(NOT_LATE, { gear: ["yarn"] })],
     ["yarn-shop-hat", "Buy yarn for a hat", 30, 60, 2, 1, "o", "At a yarn shop, ask for worsted yarn and circular needles for a beginner hat, and cast on before you leave.", DAY],
     ["yarn-beginner-class", "Beginner knitting class", 90, 120, 3, 1, "o", "Book a one-session class at a yarn shop. Most include yarn and needles."],
+    ["fiber-wet-felt", "Wet-felt a sheet of wool", 45, 60, 2, 3, "h", "Lay wool roving in crossed layers on bubble wrap, soak it with hot soapy water, roll it up, and roll it hard with your forearms 500 times, turning it every 100."],
+    ["fiber-hand-full", "Felt a wool knit by hand", 20, 30, 0, 3, "h", "Plunge a finished 100% wool knit into hot soapy water, then knead, rub, and slap it against the sink for 20 minutes until it shrinks and thickens.", { gear: ["yarn"] }],
+    ["fiber-arm-knit", "Arm-knit a chunky blanket", 60, 90, 3, 2, "h", "Buy two or three skeins of chunky yarn and knit a throw using your arms as needles, standing at a table. Keep the loops loose."],
+    ["fiber-walk-knit", "Knit on a walk", 30, 45, 0, 2, "o", "Take a simple garter-stitch project on a walk along a quiet path and knit as you go, glancing up every few stitches.", with_(OUT_DAY, { gear: ["yarn"] })],
   ],
   sewing: [
     ["embroidery", "Embroider a small design", 30, 45, 1, 1, "h", "Draw a simple shape on fabric and stitch over it with backstitch.", { gear: ["sewing-kit"] }],
@@ -94,6 +112,12 @@ const rows: Rows = {
     ["sewing-thrift-alter", "Alter a thrift-store find", 60, 90, 1, 2, "o", "Buy one shirt or skirt that fits badly, then take it in along the side seams at home.", with_(DAY, { gear: ["sewing-kit"] })],
     ["sewing-fabric-shop", "Buy fabric for a project", 30, 60, 2, 1, "o", "At a fabric store, buy a yard of cotton for a pillow cover or tote. Ask staff to cut it straight, and wash it at home.", DAY],
     ["sewing-machine-class", "Beginner sewing class", 120, 180, 3, 2, "o", "Book a one-session machine sewing class where you finish a small project like a zip pouch."],
+    ["sewing-quilt-basting", "Baste a quilt on the floor", 60, 90, 0, 2, "h", "Tape the backing tight to a clean floor, smooth the batting and top over it, then crawl across and pin every 4 inches, working from the center out.", { gear: ["sewing-kit"] }],
+    ["sewing-strip-armchair", "Strip an old armchair", 60, 120, 0, 2, "h", "Flip a thrifted armchair, pry out every staple and tack, and pull off the old fabric in whole pieces to use as patterns. Wear gloves.", { gear: ["tools"] }],
+    ["sewing-reupholster-seat", "Recover a chair seat", 45, 60, 2, 2, "h", "Unscrew a dining chair seat, pull off the old fabric, and staple new fabric on tight, starting at the middle of each side and working to the corners.", { gear: ["tools"] }],
+    ["sewing-floor-cutting", "Cut out a full pattern", 30, 45, 0, 2, "h", "Clear a big patch of floor, lay fabric and pattern pieces on the grain, weigh them down, and cut everything out in one session, moving around the pieces."],
+    ["sewing-workout-headband", "Sew a headband and sweat-test it", 40, 60, 0, 3, "h", "Sew a strip of stretchy fabric into a loop with a zigzag stitch, then wear it for a hard 20-minute workout or run and note whether it slips.", { gear: ["sewing-kit"], also: ["running"] }],
+    ["sewing-fabric-ride", "Cycle a fabric-shop loop", 60, 120, 2, 3, "o", "Ride your bike to two or three fabric or thrift shops in a loop, and buy one piece of fabric for your next project.", with_(OUT_DAY, { gear: ["bike"], also: ["cycling"] })],
   ],
   papercraft: [
     ["origami", "Fold three origami models", 15, 20, 0, 1, "hw", "A crane, a frog, and a box. Any square paper works."],
@@ -107,6 +131,10 @@ const rows: Rows = {
     ["paper-eraser-stamp", "Carve a rubber stamp", 30, 45, 1, 1, "h", "Draw a simple shape on a carving block, cut away the background with a craft knife, always away from your hand, and print it."],
     ["paper-specialty-cards", "Make cards from good paper", 30, 60, 2, 1, "o", "Buy a few sheets of decorative paper at an art or paper shop and make three cards for upcoming birthdays.", DAY],
     ["paper-bookbinding-class", "Bookbinding workshop", 120, 180, 3, 1, "o", "Book a one-day class where you bind your own hardcover notebook."],
+    ["papercraft-plane-field", "Paper plane distance trials", 30, 45, 0, 3, "o", "Fold five paper plane designs and throw each one ten times across a field, jogging out to fetch it every time. Note which design flies farthest.", OUT_DAY],
+    ["papercraft-paper-kite", "Build and fly a paper kite", 45, 60, 0, 3, "o", "Make a sled kite from a sheet of paper, two straws, and string. In a light wind, run with it to launch and keep relaunching until it holds.", OUT_DAY],
+    ["papercraft-giant-origami", "Fold a giant crane", 30, 45, 0, 2, "h", "Tape wrapping or kraft paper into a 5-foot square and fold a crane on the floor, kneeling and standing to press each crease with your whole arm."],
+    ["papercraft-paper-making", "Make paper from scraps", 60, 90, 0, 2, "h", "Blend torn scrap paper with water, pour the pulp into a tub, pull sheets on a framed screen, and press them between towels at the counter.", { gear: ["blender"] }],
   ],
   making: [
     ["clay-sculpt", "Sculpt with air-dry clay", 30, 60, 1, 1, "h", "Make a small dish, animal, or figure and let it dry overnight."],
@@ -119,6 +147,9 @@ const rows: Rows = {
     ["making-wire-sculpture", "Bend a wire sculpture", 20, 30, 1, 1, "hw", "Draw an animal outline, then bend soft craft wire to match it in one continuous line. Use pliers for tight turns.", { gear: ["tools"] }],
     ["making-soy-candle", "Pour a candle", 45, 60, 2, 2, "h", "Buy soy wax, a wick, and a jar. Melt the wax in a bowl over simmering water, pour, and let it set overnight. Never leave melting wax alone."],
     ["making-paint-pottery", "Paint-your-own pottery", 60, 120, 2, 1, "o", "Pick a plain mug or plate at a paint-your-own pottery studio, glaze it, and collect it after firing."],
+    ["making-wedge-clay", "Wedge a big batch of clay", 20, 30, 3, 3, "h", "Cut a 25-pound bag of clay into 2-pound lumps and wedge each one ram's-head style, leaning your weight in, until no air pockets show. Wrap them for later."],
+    ["making-sand-sculpture", "Build a sand sculpture", 60, 120, 0, 3, "o", "At a beach, dig a big pile of wet sand, pack it in layers with buckets of water, then carve it from the top down with a trowel and spoon.", OUT_DAY],
+    ["making-snow-sculpture", "Carve a snow sculpture", 45, 90, 0, 3, "o", "Shovel and stamp packing snow into a tall block, let it firm up for a few minutes, then carve it from the top down with a shovel and a spatula.", WINTER],
   ],
   woodworking: [
     ["wood-species", "Learn five wood species", 10, 15, 0, 1, "hw", "Look up oak, maple, pine, walnut, and cherry. Note each one's grain and color, then find them around your home."],
@@ -131,6 +162,9 @@ const rows: Rows = {
     ["wood-wall-shelf", "Build a simple wall shelf", 60, 120, 2, 2, "h", "Cut a board to length, sand it, and mount it on two brackets screwed into studs. Check it with a level before the last screw.", with_(NOT_LATE, { gear: ["tools"] })],
     ["wood-birdhouse", "Build a birdhouse", 90, 150, 2, 3, "h", "Buy a 6-foot pine board, cut six pieces from a free plan, and screw them together. Leave the roof removable for cleaning.", with_(NOT_LATE, { gear: ["tools"] })],
     ["wood-shop-class", "Intro woodworking class", 120, 240, 3, 2, "o", "Book a beginner class at a community woodshop or makerspace. Many end with a cutting board or small box to take home."],
+    ["woodworking-hand-sand-tabletop", "Hand-sand a tabletop", 45, 90, 1, 3, "h", "Strip an old tabletop or dresser top by hand: work through 80, 120, then 180 grit on a sanding block, pressing hard in long strokes with the grain.", { gear: ["tools"] }],
+    ["woodworking-hand-plane", "Hand-plane a rough board flat", 30, 60, 0, 3, "h", "Clamp a rough board down and plane it with long, full-body strokes. Scribble pencil across the face and keep going until every mark is gone.", { gear: ["tools"] }],
+    ["woodworking-shop-cleanup", "Clear out your work area", 20, 30, 0, 2, "h", "Sweep up the sawdust, sort offcuts by size, toss the tiny ones, and stack your lumber flat so the floor is clear for the next project."],
   ],
   jewelry: [
     ["jewelry-design-sketch", "Sketch a jewelry set", 10, 15, 0, 1, "hw", "Draw a necklace, ring, and earrings that go together. Note sizes and materials beside each."],
@@ -143,6 +177,10 @@ const rows: Rows = {
     ["jewelry-earrings", "Make a pair of earrings", 30, 45, 2, 1, "h", "Buy ear wires, head pins, and a few beads. Thread the beads on, bend a loop with pliers, and hang it on the hook.", { gear: ["tools"] }],
     ["jewelry-bead-shop", "Visit a bead shop", 30, 60, 2, 1, "o", "Pick beads for one piece, ask staff which cord and clasp to use, and make it the same day.", DAY],
     ["jewelry-silver-ring-class", "Silver ring workshop", 120, 180, 3, 2, "o", "Book a one-day class where you saw, solder, and polish a simple silver band."],
+    ["jewelry-rockhound-hike", "Rockhounding hike", 60, 180, 0, 3, "o", "Hike a creek bed or beach where collecting is allowed and gather small, smooth stones or sea glass to wire-wrap later. Take only a handful.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["jewelry-forge-class", "Intro forging class", 120, 180, 3, 3, "o", "Book a beginner blacksmithing class and forge a bangle, hook, or pendant from hot steel. Wear cotton clothes and closed shoes."],
+    ["jewelry-hammered-cuff", "Hammer a copper cuff", 30, 45, 2, 2, "h", "Standing at a sturdy table, hammer a texture into a copper strip on a steel block, file the edges smooth, and bend it into a cuff around a can.", with_(NOT_LATE, { gear: ["tools"] })],
+    ["jewelry-fingerloop-braid", "Fingerloop-braid a cord", 20, 30, 0, 2, "h", "Tie five loops of embroidery thread to a door handle, step back, and swap loops between your fingers, pulling your hands apart firmly after each move."],
   ],
   decor: [
     ["decor-desk-reset", "Reset your desk", 10, 15, 0, 1, "hw", "Clear it, put back only what you used this week, and add one thing you like looking at."],
@@ -155,6 +193,8 @@ const rows: Rows = {
     ["decor-macrame-hanger", "Knot a macramé plant hanger", 45, 90, 2, 1, "h", "Buy cotton cord and a wooden ring. Cut eight 10-foot lengths, fold them through the ring, and tie square knots in groups of four."],
     ["decor-thrift-find", "Thrift one decor piece", 30, 60, 2, 2, "o", "With a $20 limit, visit a thrift or vintage store and find one frame, lamp, or vase for a specific spot.", DAY],
     ["decor-workshop", "Decor workshop", 90, 150, 3, 1, "o", "Book a wreath, terrarium, or macramé workshop. Materials are usually included."],
+    ["decor-rearrange-room", "Rearrange a room", 45, 90, 0, 3, "h", "Sketch a new layout, then move the furniture yourself, lifting with your legs and sliding heavy pieces on a folded towel. Get help for anything too heavy.", NOT_LATE],
+    ["decor-accent-wall", "Paint an accent wall", 120, 180, 3, 3, "h", "Pick one wall, tape the edges, and roll on two coats of a new color, moving the step stool as you go. Cover the floor and open a window."],
   ],
   design: [
     ["redesign", "Redesign something on paper", 20, 30, 0, 1, "hw", "Redesign a logo, poster, or app screen you think is ugly."],
@@ -168,6 +208,10 @@ const rows: Rows = {
     ["design-grid-layout", "Lay out a page on a grid", 30, 45, 0, 1, "hw", "Draw a 12-column grid and lay out a magazine page about your street: headline, one image, three columns of text."],
     ["design-print-run", "Print a small run of your design", 30, 45, 2, 1, "hw", "Design a postcard or sticker sheet and order a small print run from an online printer.", { gear: ["computer"] }],
     ["design-screenprint-session", "Screen-printing session", 120, 180, 3, 2, "o", "Book a beginner screen-printing or riso session at a local print studio and print a two-color poster."],
+    ["design-alphabet-hunt", "Alphabet hunt on foot", 30, 60, 0, 2, "o", "Walk briskly around town and photograph one letter from a sign for each letter of the alphabet. Then set your name in the letters you found.", OUT_DAY],
+    ["design-wayfinding-hike", "Wayfinding hike", 60, 120, 0, 3, "o", "Hike a marked trail and photograph every sign and map along it. At home, redesign the one that confused you most.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["design-architecture-ride", "Architecture ride", 60, 90, 0, 3, "o", "Ride a long loop through neighborhoods you don't know and stop to photograph doors, railings, and signs worth borrowing ideas from.", with_(OUT_DAY, { gear: ["bike"], also: ["cycling"] })],
+    ["design-tape-floor-plan", "Tape a floor plan full-size", 20, 30, 0, 2, "h", "Mark a new room layout full-size on the floor with masking tape, then walk through it like a normal day to test the flow before moving anything."],
   ],
 };
 

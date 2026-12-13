@@ -53,6 +53,14 @@ describe("activity library", () => {
     }
   });
 
+  it("gives every interest active options for high-energy days", () => {
+    for (const i of INTERESTS) {
+      const acts = ACTIVITIES.filter((a) => a.interests[0] === i.id);
+      expect(acts.filter((a) => a.energy === 3).length, `${i.id} high`).toBeGreaterThanOrEqual(2);
+      expect(acts.filter((a) => a.energy >= 2).length, `${i.id} medium or high`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
   it("gives every interest something free, at home, in 30 minutes or less (unless it's inherently out)", () => {
     const outOnly = new Set([
       "swimming",

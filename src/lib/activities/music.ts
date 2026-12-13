@@ -1,4 +1,4 @@
-import { NOT_LATE, OUT, type Rows, with_ } from "./helpers";
+import { NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Music activities, grouped by main interest. */
 const rows: Rows = {
@@ -15,6 +15,10 @@ const rows: Rows = {
     ["guitar-restring", "Restring your guitar", 20, 30, 1, 1, "h", "Buy a fresh set of strings and change them one at a time so the neck tension stays even. Stretch each one before the final tuning.", { gear: ["guitar"] }],
     ["guitar-lesson", "Take a guitar lesson", 30, 60, 3, 2, "o", "Book a trial lesson at a local music shop or school. Bring one song you want to play and one thing you're stuck on.", NOT_LATE],
     ["guitar-open-mic", "Play an open mic", 60, 120, 1, 3, "o", "Sign up early, play two songs you know cold, and stay to hear the others. Most venues expect you to buy a drink.", { gear: ["guitar"] }],
+    ["guitar-standing-full-set", "Play a full set standing up", 30, 45, 0, 3, "h", "Strap on, stand, and play eight songs back to back at performance volume, moving like you would on stage. Don't stop between songs.", with_(NOT_LATE, { gear: ["guitar"] })],
+    ["guitar-busk", "Busk on a busy corner", 45, 90, 0, 3, "o", "Check your local busking rules, pick a busy spot, and play your most upbeat songs standing for an hour. Leave your case open for tips.", with_(OUT_DAY, { gear: ["guitar"] })],
+    ["guitar-strap-practice", "Practice standing with a strap", 15, 20, 0, 2, "h", "Set the strap so the neck sits where it does when you're seated, then play your three best songs standing and walking around the room.", with_(NOT_LATE, { gear: ["guitar"] })],
+    ["guitar-stomp-run-through", "Run your songs without the guitar", 10, 15, 0, 2, "h", "Stand, stomp the beat, and sing or hum each song in your set while calling out the chord changes on time. It locks the form into memory.", NOT_LATE],
   ],
   piano: [
     ["piano-scales", "Piano scales & arpeggios", 10, 15, 0, 1, "h", "Two scales, hands together, slow and even, with a metronome.", { gear: ["keyboard"] }],
@@ -29,6 +33,10 @@ const rows: Rows = {
     ["piano-practice-room", "Rent a room with a real piano", 45, 60, 2, 1, "o", "Many music schools rent practice rooms by the hour. Book one and play everything you know on an acoustic piano.", NOT_LATE],
     ["piano-recital", "Go to a piano recital", 60, 120, 2, 1, "o", "Get a ticket to a solo piano recital. Sit on the left side so you can watch the hands.", NOT_LATE],
     ["piano-lesson", "Take a piano lesson", 30, 60, 3, 1, "o", "Book a trial lesson with a local teacher. Ask them to check your hand position and pick one piece for you.", NOT_LATE],
+    ["piano-standing-rock-set", "Rock out standing at the keys", 20, 30, 0, 3, "h", "Raise the keyboard to standing height and play three upbeat songs hard, stomping the beat and leaning into the big chords. Play the set twice without a break.", with_(NOT_LATE, { gear: ["keyboard"] })],
+    ["piano-boogie-endurance", "Boogie-woogie endurance rounds", 15, 20, 0, 3, "h", "Standing at a raised keyboard, play a boogie-woogie left hand through 12-bar blues for 5 minutes nonstop, stomping the beat. Rest 1 minute; do three rounds.", with_(NOT_LATE, { gear: ["keyboard"] })],
+    ["piano-step-the-rhythm", "Step out a piece's rhythm", 10, 15, 0, 2, "h", "Walk the left-hand rhythm of your current piece with your feet while clapping the right-hand rhythm. Once it's steady, swap hands and feet."],
+    ["piano-public-piano-walk", "Walk to a public piano", 30, 60, 0, 2, "o", "Look up public pianos near you, walk to one, and play two pieces you know by heart. Take the long way back.", OUT_DAY],
   ],
   singing: [
     ["vocal-warmups", "Vocal warm-ups & a song", 10, 20, 0, 2, "h", "Lip trills, sirens, scales on 'ah', then sing one song all the way through.", NOT_LATE],
@@ -43,6 +51,8 @@ const rows: Rows = {
     ["singing-choir-visit", "Try a community choir rehearsal", 60, 120, 0, 2, "o", "Most community choirs let newcomers sit in once for free. Email ahead and ask which part to sing.", NOT_LATE],
     ["singing-workshop", "Join a group singing workshop", 90, 120, 2, 2, "o", "Look for a one-off singing workshop at a community center or music school. Most need no experience or sight-reading.", NOT_LATE],
     ["singing-lesson", "Take a voice lesson", 30, 60, 3, 2, "o", "Book a trial lesson with a voice teacher. Ask for two exercises you can practice on your own.", NOT_LATE],
+    ["singing-full-voice-set", "Belt a full-voice set on your feet", 20, 30, 0, 3, "h", "Warm up, then sing five upbeat songs back to back at full voice, standing and moving like you're on stage. Keep going between songs.", NOT_LATE],
+    ["singing-open-mic", "Sing at an open mic", 60, 120, 1, 3, "o", "Sign up early and sing two songs you know cold, to a backing track or with a friend on guitar. Give them full voice and move with the music."],
   ],
   "music-theory": [
     ["ear-training", "Ear training drills", 10, 15, 0, 1, "how", "Practice naming intervals or chords on a free ear-training site."],
@@ -56,6 +66,10 @@ const rows: Rows = {
     ["theory-sight-sing", "Sight-sing a short melody", 10, 15, 0, 1, "h", "Find a simple printed melody, get the first note, and sing it on 'la' by counting intervals. Check against a recording.", NOT_LATE],
     ["theory-workbook", "Start a theory workbook", 30, 45, 2, 1, "how", "Buy a beginner theory workbook and do the first two lessons in pencil, every exercise included."],
     ["theory-online-lesson", "Book an online theory lesson", 30, 60, 3, 1, "h", "Book a single lesson with a tutor. Bring one thing you can't get, like modes or reading bass clef."],
+    ["music-theory-step-rhythms", "Step out rhythms", 10, 15, 0, 2, "h", "Put on a metronome and walk the beat around the room while clapping quarters, then eighths, then triplets. Switch every eight steps without breaking stride."],
+    ["music-theory-conduct", "Conduct a symphony movement", 10, 20, 0, 2, "h", "Learn the 2, 3, and 4 beat conducting patterns, then stand and conduct a whole movement along with a recording, following every tempo change."],
+    ["music-theory-meter-dance", "Dance through odd time signatures", 15, 20, 0, 3, "h", "Play songs in 3/4, 5/4, and 7/8 and dance through each one, stamping hard on beat one and stepping the rest. Keep moving for the whole song.", with_(NOT_LATE, { also: ["dance"] })],
+    ["music-theory-subdivision-march", "High-knee subdivision drill", 10, 15, 0, 3, "h", "March with high knees on the beat at 120 bpm and clap eighths, then triplets, then sixteenths, switching every eight bars. Keep it up for 10 minutes.", NOT_LATE],
   ],
   drums: [
     ["pad-rudiments", "Drum rudiments", 10, 15, 0, 1, "h", "Single strokes, doubles, and paradiddles on the pad with a metronome. Speed up 5 bpm when clean.", { gear: ["drum-pad"] }],
@@ -83,6 +97,9 @@ const rows: Rows = {
     ["strings-orchestra-concert", "Go to an orchestra concert", 90, 150, 2, 1, "o", "Community and student orchestras often charge under $20. Sit where you can see the string section's bows.", NOT_LATE],
     ["strings-rental", "Rent a violin for a month", 30, 60, 3, 1, "o", "Music shops rent student violins, often with credit toward buying. Ask them to size it, tune it, and show you the bow hold.", NOT_LATE],
     ["strings-lesson", "Take a string lesson", 30, 60, 3, 1, "o", "Book a trial lesson for violin, viola, or cello. Ask the teacher to start with posture and bow hold.", NOT_LATE],
+    ["strings-reel-set", "Play a set of reels standing", 20, 30, 0, 3, "h", "Stand and play three fast reels or jigs back to back at dance tempo, tapping your foot, then play the whole set again without stopping.", with_(NOT_LATE, { gear: ["strings"] })],
+    ["strings-busk", "Busk with your instrument", 45, 90, 0, 3, "o", "Check your local busking rules, pick a busy spot, and play upbeat tunes standing for an hour. Leave your case open for tips.", with_(OUT_DAY, { gear: ["strings"] })],
+    ["strings-player-warmup", "String player's standing warm-up", 10, 10, 0, 2, "hw", "Stand and do arm circles, shoulder rolls, and wrist shakes, then slow full-arm air bows in front of a mirror, keeping your bow shoulder down."],
   ],
   wind: [
     ["wind-long-tones", "Long tones", 10, 15, 0, 1, "h", "Hold each note of a scale for 8 slow counts with a tuner app open. Keep the pitch and volume steady.", with_(NOT_LATE, { gear: ["wind"] })],
@@ -96,6 +113,9 @@ const rows: Rows = {
     ["wind-community-band", "Sit in with a community band", 90, 120, 0, 2, "o", "Community bands are often glad to have another player. Email ahead to ask about parts and level, then bring your instrument.", with_(NOT_LATE, { gear: ["wind"] })],
     ["wind-rental", "Rent a wind instrument", 30, 45, 3, 1, "o", "Music shops rent student flutes, clarinets, and trumpets by the month. Have them show you how to assemble it and get a first note.", NOT_LATE],
     ["wind-lesson", "Take a wind lesson", 30, 60, 3, 2, "o", "Book a trial lesson for your instrument, or one you want to try. Ask the teacher to check your embouchure first.", NOT_LATE],
+    ["wind-marching-practice", "Play while marching", 15, 20, 0, 3, "h", "Play a march or upbeat tune while marching around with high steps, one step per beat. Repeat it until your tone stays steady while you move.", with_(NOT_LATE, { gear: ["wind"] })],
+    ["wind-busk", "Busk with your horn", 45, 90, 0, 3, "o", "Check your local busking rules, pick a busy spot, and play upbeat tunes standing for an hour. Leave your case open for tips.", with_(OUT_DAY, { gear: ["wind"] })],
+    ["wind-step-breathing", "Breathing on the march", 10, 10, 0, 2, "h", "March in place or around your home, breathing in for 4 steps and hissing out for 8, then 12, then 16. Keep your shoulders down."],
   ],
   production: [
     ["make-beat", "Make a beat", 30, 60, 0, 1, "h", "Open a free browser music maker and build a 4-bar drum loop with a bass line.", { gear: ["computer"], also: ["songwriting"] }],
@@ -110,6 +130,8 @@ const rows: Rows = {
     ["production-sample-pack", "Make a loop from a sample pack", 30, 60, 1, 1, "h", "Buy one small drum or instrument sample pack and build an 8-bar loop using only its sounds.", { gear: ["computer"] }],
     ["dj-night-study", "Watch a DJ work", 60, 180, 2, 2, "o", "Pay the cover at a club or bar DJ night, stand where you can see the decks, and notice how each track blends into the next."],
     ["production-workshop", "Take a production workshop", 90, 180, 3, 1, "o", "Music schools and community studios run one-off beginner classes in beat-making or mixing. Bring headphones.", NOT_LATE],
+    ["production-dance-test", "Dance-test your track", 10, 15, 0, 3, "h", "Play your latest beat loud and dance to it for 10 minutes straight. Wherever you stop wanting to move, note the time: that's the part to fix.", NOT_LATE],
+    ["production-standing-dj-set", "DJ a full set standing", 45, 60, 0, 3, "h", "Stand at your setup and mix a 45-minute set at proper volume, dancing through it as if the room were full. Record it and listen back tomorrow.", with_(NOT_LATE, { gear: ["computer"] })],
   ],
   songwriting: [
     ["write-melody", "Write a short melody", 20, 40, 0, 1, "h", "Hum or play an 8-bar melody and record it in your voice memos."],
@@ -123,6 +145,9 @@ const rows: Rows = {
     ["song-cowrite", "Co-write with a friend", 45, 90, 0, 2, "ho", "Agree on a title first, then one of you takes the lyrics and the other the chords. Swap after 20 minutes.", NOT_LATE],
     ["songwriter-night", "Go to a songwriter night", 60, 120, 2, 1, "o", "Find a songwriter round or open mic at a bar or café. Write down one lyric idea you'd like to borrow."],
     ["songwriting-workshop", "Take a songwriting class", 90, 180, 3, 1, "o", "Look for a one-day songwriting class at a music school or community college. Bring one unfinished song.", NOT_LATE],
+    ["songwriting-run-lyrics", "Find lyrics on a run", 20, 40, 0, 3, "o", "Go for an easy run and fit lyric lines to the rhythm of your steps. Stop and record each good line in a voice memo.", with_(OUT, { also: ["running"] })],
+    ["songwriting-stomp-hook", "Stomp out a chorus", 15, 20, 0, 3, "h", "Stand, stomp and clap a fast beat, and sing lines over it at full voice until a hook sticks. Record the best take on your phone.", NOT_LATE],
+    ["songwriting-melody-walk", "Hum melodies on a brisk walk", 20, 30, 0, 2, "o", "Walk briskly and hum melody ideas over the rhythm of your steps. Record any that stick in a voice memo before you lose them.", OUT],
   ],
   listening: [
     ["album-listen", "Listen to a full album", 30, 60, 0, 1, "how", "Start to finish, nothing else going on. Note your favorite moment."],
@@ -137,6 +162,8 @@ const rows: Rows = {
     ["listening-album-walk", "Walk with one new album", 30, 60, 0, 2, "o", "Take a walk with headphones and an album you haven't heard. No skipping tracks.", OUT],
     ["listening-record-store", "Dig through a record store", 30, 60, 2, 1, "o", "Ask the staff for one recommendation in a genre you don't know, and buy it, used if you can.", NOT_LATE],
     ["listening-classical-concert", "Go to a classical concert", 90, 150, 3, 1, "o", "Buy a cheap seat for a symphony or chamber concert and read the program notes before it starts.", NOT_LATE],
+    ["listening-dance-album", "Dance through a whole album", 30, 60, 0, 3, "h", "Put on an upbeat album you love, turn it up, and dance through every track without sitting down.", with_(NOT_LATE, { also: ["dance"] })],
+    ["listening-standing-gig", "Dance in the crowd at a gig", 90, 180, 3, 3, "o", "Get a standing ticket for a band or club night you're curious about and dance in the crowd for the whole set. Drink water between songs."],
   ],
 };
 

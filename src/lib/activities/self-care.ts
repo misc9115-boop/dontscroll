@@ -1,4 +1,4 @@
-import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows } from "./helpers";
+import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Self-care & style activities, grouped by main interest. */
 const rows: Rows = {
@@ -13,6 +13,10 @@ const rows: Rows = {
     ["face-mask-night", "Face mask night", 20, 30, 1, 1, "h", "Put on a clay or sheet mask, set a 15-minute timer, and lie down with no screen. Rinse and moisturize after."],
     ["skincare-basics-kit", "Build a basic kit", 30, 45, 2, 1, "o", "At a pharmacy, pick a gentle cleanser, a plain moisturizer, and SPF 30 or higher. Skip anything heavily scented.", NOT_LATE],
     ["facial-appointment", "Book a facial", 60, 75, 3, 1, "o", "Book a basic facial at a local spa or beauty school, where student sessions cost less. Ask what they'd suggest for your skin.", NOT_LATE],
+    ["skincare-sweat-then-cleanse", "Sweat, then full routine", 30, 45, 0, 3, "h", "Do 20 minutes of a hard bodyweight circuit, then take a lukewarm shower, cleanse your face, and moisturize within a few minutes of drying off."],
+    ["skincare-sun-safe-run", "Sun-safe morning run", 30, 45, 0, 3, "o", "Put SPF 30 on your face, neck, and ears and wear a cap for a morning run. Cleanse and moisturize as soon as you get back.", OUT_DAY],
+    ["skincare-swim-rinse", "Swim, then skin care", 45, 60, 2, 3, "o", "Swim laps at a public pool, then rinse off the chlorine right away, wash your face, and moisturize face and body before you get dressed.", with_(NOT_LATE, { also: ["swimming"] })],
+    ["skincare-fabric-refresh", "Fresh fabrics for your face", 20, 30, 0, 2, "h", "Strip and wash your pillowcases and face towels, wipe down your sink and mirror, and wash any makeup sponges or brushes."],
   ],
   grooming: [
     ["nail-trim-care", "Nail care", 10, 15, 0, 1, "h", "Trim fingernails and toenails straight across, file the edges smooth, and clean underneath."],
@@ -25,6 +29,9 @@ const rows: Rows = {
     ["student-haircut", "Student haircut", 60, 120, 2, 1, "o", "Book a cut at a local beauty or barber school. It takes longer, but students are supervised and it costs less.", NOT_LATE],
     ["haircut-appointment", "Get a haircut", 30, 60, 3, 1, "o", "Book a cut with a local barber or stylist. Bring a photo of what you want and ask how to style it yourself.", NOT_LATE],
     ["foot-care-pedicure", "Foot care appointment", 45, 60, 3, 1, "o", "Book a pedicure at a local salon for cracked heels and hard-to-reach nails. Ask them to keep nails short and straight.", NOT_LATE],
+    ["grooming-sweat-then-scrub", "Sweat session, then scrub", 30, 45, 0, 3, "h", "Do a 20-minute bodyweight circuit until you are sweating, then shower: scrub your back and feet, clean under your nails, and put on fresh deodorant and clothes."],
+    ["grooming-gym-kit-session", "Gym session with a grooming kit", 60, 90, 2, 3, "o", "Pack a small kit with deodorant, a comb, moisturizer, and fresh socks. Do a hard gym or pool session, then shower and do your full routine there.", NOT_LATE],
+    ["grooming-shelf-reset", "Grooming shelf reset", 20, 30, 0, 2, "h", "Empty your bathroom shelf, wipe it down, throw out dull razors and old products, and put back only what you use every day."],
   ],
   style: [
     ["outfit-plan-week", "Plan the week's outfits", 10, 15, 0, 1, "h", "Lay out or photograph five outfits for the coming week using only what you already own."],
@@ -38,6 +45,8 @@ const rows: Rows = {
     ["clothing-swap", "Clothing swap", 60, 120, 0, 2, "o", "Find a local clothing swap or host one with friends. Bring five clean items you no longer wear.", NOT_LATE],
     ["thrift-store-hunt", "Thrift store hunt", 45, 90, 2, 2, "o", "Go to a thrift store with a list of one or two wardrobe gaps. Try everything on and buy only what fits now.", NOT_LATE],
     ["tailor-one-item", "Get something tailored", 20, 30, 3, 1, "o", "Take one item that almost fits, like trousers or a jacket, to a local tailor and have it hemmed or taken in.", NOT_LATE],
+    ["style-activewear-test", "Test your workout clothes", 20, 30, 0, 3, "h", "Put on each set of workout clothes and do two minutes of jumping jacks, squats, and lunges in it. Keep what stays put and does not chafe; donate the rest."],
+    ["style-dress-up-dance", "Dress up and go dancing", 120, 180, 2, 3, "o", "Put together an outfit you feel great in, with shoes you can move in for two hours, and go out dancing for the evening.", { also: ["dance"] }],
   ],
   sleep: [
     ["sleep-log-week", "Start a sleep log", 5, 5, 0, 1, "hw", "Write down when you went to bed, when you woke, and how rested you feel from 1 to 5. If you're tired most days for weeks, show it to a doctor."],
@@ -51,6 +60,8 @@ const rows: Rows = {
     ["screen-free-evening", "Screen-free evening", 60, 90, 0, 1, "h", "Turn off screens 90 minutes before bed. Read, stretch, tidy, or take a bath instead."],
     ["sleep-mask-earplugs", "Try a mask and earplugs", 5, 10, 1, 1, "ho", "Get a soft sleep mask and foam earplugs from a pharmacy and wear them tonight. Give it three nights before deciding."],
     ["pillow-test-shop", "Find a better pillow", 30, 45, 3, 1, "o", "Go to a store where you can lie down and test pillows in your usual sleep position. Your neck should stay level with your spine.", NOT_LATE],
+    ["sleep-morning-workout", "Hard morning workout", 20, 40, 0, 3, "ho", "Within an hour of waking, do a hard 20-minute workout outside or by a bright window. Morning exercise and light help set your body clock.", DAY],
+    ["sleep-daylight-run", "Daylight run", 20, 40, 0, 3, "o", "Run outside in the morning or early afternoon rather than late in the evening. Daytime exercise and light make it easier for many people to fall asleep.", with_(OUT_DAY, { also: ["running"] })],
   ],
   posture: [
     ["chin-tucks", "Chin tucks", 5, 5, 0, 1, "hw", "Sit tall and slide your chin straight back, making a double chin. Hold 5 seconds, 10 times."],
@@ -65,6 +76,8 @@ const rows: Rows = {
     ["massage-ball-release", "Massage ball release", 10, 15, 1, 1, "hw", "Get a firm massage ball and roll it between your upper back and a wall for five minutes, staying off the spine."],
     ["posture-lesson", "Posture lesson", 45, 60, 3, 1, "o", "Book an intro lesson in the Alexander technique or a posture class at a local studio. You'll learn how you sit, stand, and move.", NOT_LATE],
     ["massage-appointment", "Book a massage", 60, 90, 3, 1, "o", "Book a 60-minute massage at a local clinic or massage school, where student sessions cost less. Say where you hold tension.", NOT_LATE],
+    ["posture-strength-circuit", "Posture strength circuit", 20, 30, 0, 3, "h", "Four rounds: 10 push-ups, 15 Y-T raises lying face down, 10 reverse lunges each side, and a 45-second plank. Rest a minute between rounds."],
+    ["posture-backstroke-laps", "Backstroke laps", 30, 45, 2, 3, "o", "Swim laps at a public pool, mixing in backstroke to open your chest and work your upper back. Rest at the wall whenever you need to.", with_(NOT_LATE, { also: ["swimming"] })],
   ],
 };
 

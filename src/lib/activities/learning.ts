@@ -1,4 +1,4 @@
-import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows } from "./helpers";
+import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Learning activities, grouped by main interest. */
 const rows: Rows = {
@@ -15,6 +15,9 @@ const rows: Rows = {
     ["coding-microcontroller-kit", "Program a microcontroller", 45, 90, 3, 2, "h", "Buy a starter microcontroller kit, get an LED blinking, then make it react to a button.", { gear: ["computer"] }],
     ["coding-meetup-night", "Go to a coding meetup", 90, 150, 1, 2, "o", "Find a local developer meetup or hack night, buy a drink, and ask one person what they're building.", NOT_LATE],
     ["coding-workshop-day", "Take a beginner coding workshop", 120, 180, 3, 2, "o", "Book an evening or one-day workshop at a library, college, or makerspace. Pick one with a hands-on project.", { gear: ["computer"] }],
+    ["coding-pace-rubber-duck", "Pace through a bug out loud", 10, 15, 0, 2, "hw", "Stand up and walk laps of the room while explaining the problem you're stuck on out loud, step by step. Sit down only when you know what to try next."],
+    ["coding-podcast-hill-walk", "Hill walk with a coding talk", 40, 60, 0, 3, "o", "Put on a programming podcast or recorded talk and walk a hilly route at a pace that has you breathing hard. Note one idea to try when you get back.", with_(OUT, { also: ["walking"] })],
+    ["coding-interval-timer", "Code an interval timer and use it", 20, 30, 0, 3, "h", "Write a small script that times 8 rounds of 20 seconds work and 40 seconds rest. Run it with fast stair climbs or running on the spot, then fix what felt off.", { gear: ["computer"] }],
   ],
   science: [
     ["new-concept", "Learn one science idea", 15, 30, 0, 1, "how", "Pick one concept, like entropy or photosynthesis, watch a short explainer, then explain it back in writing."],
@@ -27,6 +30,9 @@ const rows: Rows = {
     ["science-pub-night", "Go to a science pub night", 60, 120, 1, 1, "o", "Many cities host monthly science talks in a bar or café. Order a drink and write down one question to ask.", NOT_LATE],
     ["science-planetarium-show", "See a planetarium show", 45, 90, 2, 1, "o", "Book a show at a planetarium. Afterwards, try to find one thing it pointed out in the real sky.", NOT_LATE],
     ["science-center-visit", "Visit a science center", 90, 180, 3, 2, "o", "Spend your time on the hands-on exhibits, not the signs. Stay at each one until you can explain why it works.", DAY],
+    ["science-heart-rate-sprints", "Measure your heart rate after sprints", 15, 20, 0, 3, "ho", "Take your pulse at rest, then right after 30 seconds of fast stair climbs or sprints. Record it each minute as it drops and look up what recovery rate tells you."],
+    ["science-throw-angles", "Test throwing angles", 20, 30, 0, 3, "o", "Throw a ball at a low, middle, and steep angle five times each, sprinting to fetch it and pacing out the distance. Then read why about 45 degrees should win.", with_(OUT_DAY, { gear: ["ball"] })],
+    ["science-geology-field-walk", "Take a geology field walk", 45, 90, 0, 2, "o", "Walk a route with exposed rock, like a river bank, cliff path, or road cutting. Look for layers, grain size, and rounded pebbles, and look up how each formed.", with_(OUT_DAY, { also: ["walking"] })],
   ],
   math: [
     ["mental-math", "Mental math drills", 10, 10, 0, 1, "how", "Practice multiplying two-digit numbers in your head. Time yourself."],
@@ -40,6 +46,9 @@ const rows: Rows = {
     ["math-public-lecture", "Go to a public math talk", 60, 90, 0, 1, "o", "Universities and math societies run talks for non-specialists. Go to one and note the idea you understood best.", NOT_LATE],
     ["math-puzzle-book", "Buy a math puzzle book", 30, 60, 2, 1, "ho", "Pick up a book of logic or number puzzles at a bookstore and solve the first five."],
     ["math-paid-course", "Start a paid math course", 30, 60, 2, 1, "hw", "Sign up for one module of a structured statistics or algebra course and finish the first lesson and quiz."],
+    ["math-stride-estimate", "Measure the world in strides", 20, 40, 0, 2, "o", "Count your steps over a known 100 meters to find your stride length. Then estimate the distance to a landmark, walk there briskly, and check it with your step count.", with_(OUT, { also: ["walking"] })],
+    ["math-sprint-speed-stats", "Time your sprints and do the stats", 20, 30, 0, 3, "o", "Pace out 50 meters, sprint it six times with a phone timer, and work out your speed in km/h for each. Find the mean and how much you slowed down.", OUT_DAY],
+    ["math-stair-climb-work", "Climb stairs and calculate the work", 15, 20, 0, 3, "h", "Climb your stairs fast for five minutes, counting flights. Measure one step's height and work out the total height climbed and the energy it took in joules."],
   ],
   history: [
     ["documentary", "Watch a documentary", 45, 90, 0, 1, "h", "Pick a documentary and write down three things you didn't know."],
@@ -53,6 +62,9 @@ const rows: Rows = {
     ["history-old-cemetery", "Walk an old cemetery", 30, 60, 0, 1, "o", "Read the oldest headstones and look up one name when you get home.", OUT_DAY],
     ["history-walking-tour", "Take a history walking tour", 60, 120, 2, 2, "o", "Join a guided walking tour of an old neighborhood and ask the guide one question at the end.", OUT_DAY],
     ["history-historic-house", "Tour a historic house", 60, 120, 2, 1, "o", "Book a tour of a historic home or site nearby. Ask how ordinary people there lived day to day.", DAY],
+    ["history-podcast-hill-hike", "History podcast hill hike", 60, 120, 0, 3, "o", "Pick a long history podcast episode and hike a hilly trail at a steady, hard pace until it ends. At the top, retell the story so far in your own words.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["history-old-town-power-walk", "Power-walk your town's oldest buildings", 45, 60, 0, 3, "o", "Map the ten oldest buildings in your town and link them in one loop. Walk it as fast as you can, stopping only to read each plaque.", with_(OUT_DAY, { also: ["walking"] })],
+    ["history-deliver-speech", "Deliver a famous speech", 10, 15, 0, 2, "h", "Find a famous historical speech, stand up, and deliver the first two minutes out loud, moving as the speaker might have. Then read about what happened next."],
   ],
   psychology: [
     ["psych-one-bias", "Learn one cognitive bias", 10, 15, 0, 1, "how", "Read about one bias, like anchoring or the sunk cost effect, and write down a time it fooled you."],
@@ -65,6 +77,10 @@ const rows: Rows = {
     ["psych-people-watching", "People-watch at a café", 20, 30, 1, 1, "o", "Order a drink and notice how people show interest or boredom without words. Jot down three signals."],
     ["psych-book-chapter", "Buy a psychology book", 30, 60, 2, 1, "ho", "Pick up a popular psychology book at a local bookstore and read the first chapter the same day."],
     ["psych-paid-module", "Take a paid psychology module", 45, 90, 3, 1, "hw", "Enroll in one module of an online course with graded work, then do the first week's reading and quiz."],
+    ["psychology-exercise-mood-test", "Test exercise on your own mood", 20, 30, 0, 3, "ho", "Rate your mood and focus from 1 to 10, do 15 minutes of fast stair climbs or running, then rate again at once and 20 minutes later. Read what studies say."],
+    ["psychology-awe-hike", "Take an awe hike", 60, 120, 0, 3, "o", "Hike hard to a viewpoint and spend five minutes taking in the view. Then read a summary of the research on awe and compare it with how you felt.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["psychology-podcast-brisk-walk", "Brisk walk with a psychology podcast", 30, 60, 0, 2, "o", "Listen to one episode on how the mind works while walking briskly. Afterwards, say the main claim out loud and one way you could test it.", with_(OUT, { also: ["walking"] })],
+    ["psychology-walking-creativity", "Test whether walking helps you think", 10, 15, 0, 2, "h", "List uses for a brick for three minutes sitting, then three minutes pacing the room. Compare the counts and read about the study that tried this."],
   ],
   philosophy: [
     ["philosophy-stoic-passage", "Read one Stoic passage", 5, 10, 0, 1, "how", "Read a page by an ancient Stoic writer and pick one line to think about for the rest of the day."],
@@ -77,6 +93,8 @@ const rows: Rows = {
     ["philosophy-cafe-group", "Go to a philosophy café", 60, 90, 1, 2, "o", "Find a discussion group that meets at a café or library. Order something and say at least one thing.", NOT_LATE],
     ["philosophy-intro-book", "Buy a short intro to philosophy", 30, 60, 2, 1, "ho", "Get a short introduction to one branch, like ethics or logic, at a local bookstore and read the first chapter."],
     ["philosophy-evening-class", "Join an evening philosophy class", 90, 120, 3, 2, "o", "Sign up for a one-off or first session of an adult education philosophy class and do the reading beforehand.", NOT_LATE],
+    ["philosophy-peripatetic-hill-walk", "Peripatetic hill walk", 45, 90, 0, 3, "o", "Play a philosophy lecture and walk a hilly route hard, like the ancient teachers who taught on foot. At the top, state its main argument in three steps.", with_(OUT_DAY, { also: ["walking"] })],
+    ["philosophy-stoic-hardship-run", "Practice Stoic voluntary hardship", 30, 45, 0, 3, "o", "Read a short Stoic passage on choosing discomfort, then do a hard 30-minute run or hill walk. Write one line on whether small troubles feel different after.", OUT],
   ],
   economics: [
     ["econ-headline-decode", "Decode an economics headline", 10, 15, 0, 1, "how", "Pick one story about inflation, interest rates, or jobs. Look up every term you couldn't explain to a friend."],
@@ -89,6 +107,10 @@ const rows: Rows = {
     ["econ-shop-owner-chat", "Talk to a local business owner", 15, 30, 1, 2, "o", "Buy something small at an independent shop and ask the owner what the hardest part of running it is.", NOT_LATE],
     ["econ-business-history-book", "Buy a business history book", 30, 60, 2, 1, "ho", "Get a book about how one company or industry grew and read the first two chapters."],
     ["econ-paid-course-module", "Take a paid business course module", 45, 90, 3, 1, "hw", "Enroll in one module of an online course on accounting, marketing, or strategy and finish the first assignment."],
+    ["economics-lecture-hill-hike", "Hike with an economics lecture", 60, 90, 0, 3, "o", "Download a lecture on one big idea, like comparative advantage, and listen on a steep hike. On the way down, think of one example from your own life.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["economics-food-bank-shift", "Volunteer a food bank warehouse shift", 120, 180, 0, 3, "o", "Sign up for a sorting and lifting shift at a food bank warehouse. Ask the coordinator how donations, costs, and demand have changed this year.", with_(DAY, { also: ["community"] })],
+    ["economics-market-price-walk", "Walk a market comparing prices", 45, 60, 0, 2, "o", "Walk the full length of a street market or shopping street and note the price of the same item at every stall or shop. Work out why they differ.", OUT_DAY],
+    ["economics-pace-and-explain", "Explain an economic idea on your feet", 10, 15, 0, 2, "h", "Walk around the room explaining inflation or interest rates out loud as if teaching a class. Where you stall, look it up and start again."],
   ],
   geography: [
     ["geo-blank-map-quiz", "Learn countries on a blank map", 10, 15, 0, 1, "how", "Pick one continent and drill a map quiz until you can name every country. Note the three you kept missing."],
@@ -101,6 +123,8 @@ const rows: Rows = {
     ["geo-paper-map-walk", "Walk with a paper map", 30, 60, 0, 2, "o", "Print a map of your area, keep phone navigation off, and find your way to a spot you've never been.", OUT_DAY],
     ["geo-secondhand-atlas", "Buy a secondhand atlas", 30, 60, 2, 1, "o", "Find an atlas at a used bookstore and spend time with one region you know little about.", DAY],
     ["geo-orienteering-event", "Try an orienteering event", 60, 120, 1, 3, "o", "Local clubs run beginner courses for a small fee. Use the map and a compass to find every checkpoint.", OUT_DAY],
+    ["geography-ridge-hike-landforms", "Hike and name the landforms", 90, 180, 0, 3, "o", "Hike to a high point with a topo map and match every valley, ridge, and stream you can see to the contour lines.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["geography-hallway-scale-walk", "Pace out a continent", 10, 15, 0, 2, "h", "Make each step in your hallway 500 km. Walk the length of your country, then across another continent, saying each city you pass and checking a map as you go."],
   ],
   tech: [
     ["tech-five-terms", "Learn five tech terms", 5, 10, 0, 1, "how", "Pick five terms you nod along to, like cloud, API, or token, and write a one-line definition of each."],
@@ -113,6 +137,8 @@ const rows: Rows = {
     ["tech-repair-cafe-visit", "Go to a repair café", 60, 120, 0, 2, "o", "Bring a broken gadget to a community repair event and watch a volunteer diagnose it.", NOT_LATE],
     ["tech-paid-ml-course", "Take a paid AI course module", 45, 90, 2, 1, "hw", "Sign up for a short online course on machine learning basics and finish the first module.", { gear: ["computer"] }],
     ["tech-electronics-kit", "Build an electronics kit", 60, 120, 3, 2, "h", "Buy a beginner snap-circuit or soldering kit and build the first three projects in the manual."],
+    ["tech-gps-track-run", "Test GPS on a run", 30, 45, 0, 3, "o", "Run or jog a loop with GPS tracking on, then compare the recorded track with the real streets. Read how GPS finds your position and why it drifts near tall buildings.", OUT],
+    ["tech-step-counter-test", "Test your step counter", 15, 25, 0, 3, "o", "Count 500 steps out loud on a brisk walk and compare with your phone's tally, then repeat at a jog. Read how accelerometers detect steps.", OUT],
   ],
   "art-history": [
     ["art-appreciation-one-painting", "Look at one painting for 10 minutes", 10, 10, 0, 1, "how", "Open a painting in a museum's free online collection at full size. Look for 10 minutes, then read about it."],
@@ -125,6 +151,10 @@ const rows: Rows = {
     ["classic-film-close-watch", "Watch a classic film closely", 90, 150, 0, 1, "h", "Watch a film from before 1970 that critics still rate. Afterwards, read one review and see if you agree."],
     ["repertory-cinema-screening", "See an old film at a cinema", 90, 180, 2, 1, "o", "Check a local independent cinema for a classic or foreign-language screening and go on your own."],
     ["art-exhibition-ticket", "Go to an art exhibition", 90, 150, 3, 2, "o", "Buy a ticket for a special exhibition and the audio guide. Pick a favorite room and note one work in detail.", DAY],
+    ["art-history-mural-cycle-tour", "Cycle a street art route", 45, 90, 0, 3, "o", "Map eight to ten murals or public sculptures across town and ride between them at a good pace. At each stop, look up the artist and the year.", with_(OUT_DAY, { gear: ["bike"], also: ["cycling"] })],
+    ["art-history-sculpture-trail-hike", "Hike a sculpture trail", 60, 120, 1, 3, "o", "Walk every path of a hilly sculpture park or trail at a brisk pace. Stop at each piece long enough to name its material and guess its date.", with_(OUT_DAY, { also: ["walking"] })],
+    ["art-history-every-gallery", "Walk every gallery of a museum", 90, 150, 2, 2, "o", "Cover every room of a museum at a steady pace, stairs included, and pick one work per room to remember. At the end, list them from memory.", DAY],
+    ["art-history-statue-poses", "Strike the poses of famous statues", 10, 15, 0, 2, "h", "Look up five famous statues and hold each pose for 30 seconds, moving between them. Notice where the weight sits, then read about contrapposto."],
   ],
   memory: [
     ["memory-palace", "Build a memory palace", 15, 20, 0, 1, "how", "Memorize a list, like countries or elements, by placing items around a room you know."],
@@ -139,6 +169,10 @@ const rows: Rows = {
     ["memory-library-study-block", "Study at the library", 60, 120, 0, 1, "o", "Leave your phone in your bag and do two focused blocks at a library desk."],
     ["memory-cafe-study-block", "Study at a café", 45, 90, 1, 1, "o", "Order one drink, set a 45-minute timer, and work on one subject with your phone out of sight."],
     ["memory-learning-book", "Buy a book on how to study", 30, 60, 2, 1, "ho", "Get a book on learning science at a bookstore and try one technique from the first chapters the same day."],
+    ["memory-palace-walk", "Build a memory palace on a walk", 20, 30, 0, 2, "o", "Walk a route you know and place one item from a list at each landmark. Walk it again faster and recall each item as you pass it.", with_(OUT, { also: ["walking"] })],
+    ["memory-pace-and-recite", "Pace and recite", 10, 15, 0, 2, "h", "Walk laps of your home reciting something you're memorizing, one item per room. Repeat until you can do two laps without a slip."],
+    ["memory-run-recall", "Recall a list on a run", 20, 30, 0, 3, "o", "Memorize a list of 20 items, then go for a hard 20-minute run, reciting the list every few minutes. Write it out when you get home and check it.", with_(OUT, { also: ["running"] })],
+    ["memory-stair-recall", "Stair-climb recall rounds", 10, 15, 0, 3, "h", "Climb stairs at a fast pace, saying one line of a poem or list per step. Start again from the bottom on every slip, and stop after 10 minutes."],
   ],
   courses: [
     ["course-lesson", "One online course lesson", 20, 60, 0, 1, "hw", "Do one lesson of a free course on something you've been curious about."],
@@ -152,6 +186,9 @@ const rows: Rows = {
     ["courses-community-signup", "Sign up for a community class", 15, 20, 0, 1, "how", "Look through your community center or college's adult education list and sign up for one class this season."],
     ["courses-paid-online", "Start a paid online course", 30, 60, 2, 1, "hw", "Pick one paid course in a skill you want, watch the first lesson, and do its exercise the same day."],
     ["courses-museum-evening-talk", "Attend a museum talk", 60, 90, 2, 1, "o", "Many museums run evening talks with entry included. Book one and write down two questions beforehand.", NOT_LATE],
+    ["courses-lecture-hill-hike", "Hike through a course lecture", 60, 90, 0, 3, "o", "Download a lecture from the course you're taking and listen on a hilly hike. Stop at the top and say its three main points out loud.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["courses-active-class", "Take a class that moves", 60, 90, 3, 3, "o", "Book a one-off beginner class taught by doing, like climbing, self-defense, or circus skills. Learn the names of the basic moves as you go.", NOT_LATE],
+    ["courses-movement-lesson", "Learn a physical skill from a lesson", 20, 30, 0, 2, "h", "Follow a free beginner lesson in a skill done on your feet, like a tai chi form or juggling rolled socks, until you can do it without the video."],
   ],
 };
 

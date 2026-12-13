@@ -1,4 +1,4 @@
-import { DAY, NOT_LATE, type Rows } from "./helpers";
+import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Writing activities, grouped by main interest. */
 const rows: Rows = {
@@ -14,6 +14,10 @@ const rows: Rows = {
     ["story-cafe-scene", "Write a scene at a café", 45, 60, 1, 1, "o", "Buy a coffee, sit where you can see people, and write one scene of a story you're working on."],
     ["story-flash-contest", "Enter a flash fiction contest", 45, 90, 2, 1, "hw", "Find a contest with a small entry fee and a word limit under 1,000. Write, cut to the limit, and submit."],
     ["story-fiction-workshop", "Go to a fiction workshop", 90, 120, 3, 2, "o", "Book a one-off fiction workshop at a bookshop, library or college. Bring two pages to share.", NOT_LATE],
+    ["stories-walk-and-plot", "Walk-and-plot hike", 60, 120, 0, 3, "o", "Hike a hilly trail with one story in mind. At each rest stop, record a voice note with the next plot beat, from the opening to the ending.", OUT_DAY],
+    ["stories-run-the-route", "Run your character's route", 30, 45, 0, 3, "o", "Run or cycle the route a character in your story takes. Stop at three points and note what they'd see, hear and smell there.", OUT],
+    ["stories-dictate-pacing", "Pace and dictate a scene", 15, 30, 0, 2, "ho", "Walk around your home or block and dictate a scene into your phone's voice recorder, acting out each character's lines as you go."],
+    ["stories-block-action", "Act out an action scene", 15, 20, 0, 2, "h", "Clear some floor and walk through your fight or chase scene at half speed to see what bodies can really do. Write it down while it's fresh."],
   ],
   poems: [
     ["haiku", "Write three haiku", 5, 10, 0, 1, "how", "5-7-5 syllables. Write about something you can see right now."],
@@ -27,6 +31,8 @@ const rows: Rows = {
     ["poem-open-mic", "Read at a poetry open mic", 60, 120, 2, 3, "o", "Find a poetry open mic, put your name on the list when you arrive, and read one short poem. Cover and a drink usually run under $20."],
     ["poem-zine", "Print a small poetry zine", 45, 90, 2, 2, "ho", "Pick 8 poems, lay them out on folded sheets, and print 10 copies at a copy shop. Give them away."],
     ["poem-workshop", "Take a poetry workshop", 90, 120, 3, 2, "o", "Book a single poetry workshop or class. Bring one poem you're stuck on.", NOT_LATE],
+    ["poems-run-in-meter", "Compose a poem on a run", 25, 40, 0, 3, "o", "Run at a steady pace and fit lines to the beat of your feet. Repeat them until they stick, then record them in a voice note at the end.", OUT],
+    ["poems-summit-poem", "Hike up and write a poem at the top", 60, 120, 0, 3, "o", "Hike to a viewpoint at a pace that makes you breathe hard. At the top, write eight lines about what you see before you check your phone.", OUT_DAY],
   ],
   essays: [
     ["blog-draft", "Draft a blog post", 30, 60, 0, 1, "hw", "Write about something you know well or just learned. Rough draft only."],
@@ -39,6 +45,9 @@ const rows: Rows = {
     ["essay-pitch", "Pitch an essay", 20, 30, 0, 2, "hw", "Write a 150-word pitch: the idea, why now, why you. Send it to one magazine or site that takes pitches."],
     ["essay-cafe-draft", "Draft an essay at a café", 45, 90, 1, 1, "o", "Leave your phone in your bag. Order something and write a first draft about one thing you believe."],
     ["essay-class", "Take a nonfiction writing class", 60, 120, 3, 2, "ho", "Book a single online or in-person session on essay or nonfiction writing. Bring one draft.", NOT_LATE],
+    ["essays-run-argument", "Think through an argument on a run", 30, 45, 0, 3, "o", "Run with one question in mind and no music. When you stop, record a voice note: your claim, three reasons, and the strongest objection.", OUT],
+    ["essays-hike-notes", "Hike, then write a nature essay", 60, 120, 0, 3, "o", "Hike a trail at a hard pace and pay attention to one thing, like water or birds. At the end, write 200 words about it.", OUT_DAY],
+    ["essays-dictate-walk", "Dictate a draft on a brisk walk", 20, 40, 0, 2, "o", "Walk briskly and talk your essay into voice notes, one point per block. Transcribe it later and edit the text, not the recording.", OUT],
   ],
   memoir: [
     ["memoir-six-words", "Write a six-word memoir", 5, 5, 0, 1, "how", "Sum up your life so far in exactly six words. Write five versions."],
@@ -51,6 +60,9 @@ const rows: Rows = {
     ["memoir-notebook-cafe", "Start a memoir notebook", 45, 60, 2, 1, "o", "Buy a notebook and pen you like, sit in a café, and write the first entry: your earliest memory."],
     ["memoir-class", "Join a life-writing class", 90, 120, 2, 2, "o", "Libraries and community centers often run memoir sessions. Book one and bring a page to read.", NOT_LATE],
     ["memoir-family-booklet", "Print a family story booklet", 60, 120, 3, 1, "h", "Collect 5 short family stories you've written, add a few photos, and order a small printed booklet.", { gear: ["computer"] }],
+    ["memoir-dance-year", "Dance through one year of your life", 20, 30, 0, 3, "h", "Play the songs you loved at one age, like 16, and dance hard to all of them. Then write down every memory that came back.", NOT_LATE],
+    ["memoir-run-old-route", "Run or cycle an old route", 30, 60, 0, 3, "o", "Run or cycle the way you used to get to school or an old job. Stop at the end and voice-note every memory the route brought back.", OUT],
+    ["memoir-old-neighborhood-walk", "Walk your old neighborhood", 45, 90, 0, 2, "o", "Walk briskly around a place you used to live. Take a photo at each spot that stirs a memory, then write a paragraph about the best one.", OUT_DAY],
   ],
   screenwriting: [
     ["script-dialogue-line", "Rewrite one line of dialogue", 5, 10, 0, 1, "how", "Write one line a character says, then rewrite it 5 ways, each shorter and less direct."],
@@ -60,9 +72,12 @@ const rows: Rows = {
     ["script-study-scene", "Break down a film scene", 20, 30, 0, 1, "h", "Watch one scene with the sound off. Write down every beat: what changes and when."],
     ["script-retype-scene", "Retype a favorite scene", 20, 30, 0, 1, "h", "Find a published script and type out one scene word for word to feel how it moves.", { gear: ["computer"] }],
     ["script-five-page-short", "Write a 5-page short", 60, 120, 0, 2, "h", "One location, two characters, one change. Draft five pages in screenplay format.", { gear: ["computer"] }],
-    ["script-table-read", "Hold a table read", 60, 90, 1, 3, "h", "Invite 2 or 3 friends, buy snacks, and have them read your script aloud. Mark where they stumble.", NOT_LATE],
+    ["script-table-read", "Hold a table read", 60, 90, 1, 1, "h", "Invite 2 or 3 friends, buy snacks, and have them read your script aloud. Mark where they stumble.", NOT_LATE],
     ["script-shorts-screening", "Watch a short film program", 90, 120, 2, 1, "o", "Buy a ticket to a shorts screening or festival block. Note which film did the most with the least."],
     ["script-workshop", "Take a screenwriting workshop", 120, 180, 3, 2, "ho", "Book a single-session screenwriting workshop online or nearby. Bring a logline and one scene.", NOT_LATE],
+    ["screenwriting-location-scout", "Scout locations on foot", 30, 60, 0, 3, "o", "Jog or cycle a loop of your area and stop at five places a scene could happen. Photograph each and write a scene heading for it.", OUT_DAY],
+    ["screenwriting-block-scene", "Block a scene on your feet", 15, 20, 0, 2, "h", "Act out a scene you wrote, moving through the room as each character. Cut any line that feels wrong to say while moving."],
+    ["screenwriting-chase-walkthrough", "Run your chase scene's route", 30, 60, 0, 3, "o", "Pick real streets for a chase or pursuit scene and run the route at pace. Note where you slow down, what blocks your view, and how long each stretch takes.", with_(OUT_DAY, { also: ["running"] })],
   ],
   worldbuilding: [
     ["world-name-list", "Make a list of names", 5, 10, 0, 1, "how", "Write 15 names for people or places that sound like they come from the same language."],
@@ -75,6 +90,8 @@ const rows: Rows = {
     ["world-inked-map", "Ink a finished map", 60, 90, 1, 1, "h", "Buy a fine-line pen and thick paper. Ink a clean version of your map with labels and a compass."],
     ["world-museum-ideas", "Take ideas from a museum", 60, 120, 2, 2, "o", "Visit a history or natural history museum. Write down 5 details you could borrow for your world.", NOT_LATE],
     ["world-game-session", "Run your world as a game", 120, 180, 1, 2, "h", "Invite 2 or 3 friends to explore your world as a simple tabletop game. Their questions show you the gaps.", { avoidLateNight: true, also: ["tabletop-rpg"] }],
+    ["worldbuilding-hike-terrain", "Hike real terrain for your map", 60, 120, 0, 3, "o", "Hike a trail with a real climb. Note how long the ascent takes, where water runs and where you'd build a fort, then add it to your map.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["worldbuilding-march-distance", "Measure a day's march", 30, 45, 0, 3, "o", "Run for 30 minutes, or march hard with a loaded backpack, and note how far you got. Use it to set real travel times between your world's towns.", OUT],
   ],
   comedy: [
     ["comedy-five-observations", "Note five odd things", 5, 10, 0, 1, "how", "Write down five small things today that were strange or annoying. Each one is a joke premise."],
@@ -87,6 +104,8 @@ const rows: Rows = {
     ["comedy-open-mic", "Do 3 minutes at an open mic", 60, 120, 1, 3, "o", "Write and learn 3 minutes of material, then sign up at a comedy open mic. Most expect you to buy a drink."],
     ["comedy-live-standup", "Watch live stand-up", 90, 120, 2, 1, "o", "Buy a ticket to a local comedy night. Note which jokes got the biggest laughs and guess why."],
     ["comedy-improv-class", "Take an improv drop-in class", 90, 120, 3, 3, "o", "Book a drop-in improv class. Thinking fast on your feet makes your writing quicker too.", NOT_LATE],
+    ["comedy-stand-up-rehearsal", "Rehearse your set at full volume", 15, 20, 0, 2, "h", "Stand up and perform your set to an empty room three times, moving like you would on stage. Mark where you ran out of breath or lost the thread.", NOT_LATE],
+    ["comedy-observation-walk", "Brisk observation walk", 20, 40, 0, 2, "o", "Walk fast through a busy area for half an hour and voice-note ten things that seem odd or funny. Turn the best one into a joke tonight.", OUT],
   ],
   letters: [
     ["letter-friend", "Write a letter to a friend", 20, 45, 0, 1, "h", "A real letter: what's going on with you and what you remember about them.", { also: ["friends"] }],
@@ -100,6 +119,9 @@ const rows: Rows = {
     ["letters-stationery-cafe", "Buy stationery and write a letter", 45, 60, 2, 1, "o", "Pick out paper and envelopes you like at a stationery shop, then write a letter at a café nearby."],
     ["letters-card-batch", "Write a batch of cards", 45, 60, 2, 1, "h", "Buy a pack of blank cards and stamps. Write five short notes to people you haven't talked to in a while."],
     ["letters-care-package", "Send a care package", 45, 60, 3, 2, "ho", "Pack a small box with a letter, a snack they like and one small gift. Mail it today."],
+    ["letters-run-to-post", "Run your letter to the post", 30, 45, 1, 3, "o", "Write a card, then make posting it your run: pick a mailbox or post office a mile or two away and run there and back.", OUT],
+    ["letters-cycle-deliveries", "Cycle to hand-deliver notes", 45, 60, 0, 3, "o", "Write short notes to three people who live nearby. Plan a loop and cycle to drop each one in their mailbox.", with_(OUT_DAY, { gear: ["bike"], also: ["kindness"] })],
+    ["letters-walk-deliveries", "Walk your notes to neighbors", 20, 30, 0, 2, "o", "Write short notes to a few neighbors, like a thank-you or a welcome. Walk the street and drop each one through their door.", with_(OUT_DAY, { also: ["kindness"] })],
   ],
   journaling: [
     ["morning-pages", "Free-write three pages", 20, 30, 0, 1, "h", "Write three pages by hand of whatever comes to mind. Don't stop or edit."],
@@ -113,6 +135,10 @@ const rows: Rows = {
     ["journal-cafe-session", "Journal at a café", 45, 60, 1, 1, "o", "Bring your notebook, order a drink, and write about whatever is taking most of your attention lately."],
     ["journal-new-notebook", "Start a new journal", 30, 60, 2, 1, "ho", "Buy a notebook and pen you like using. Write a first page about why you're starting it."],
     ["journal-retreat-day", "Half-day writing retreat", 120, 240, 3, 1, "o", "Buy a day pass at a quiet coworking space. Bring your journal and a list of questions, and leave the laptop.", DAY],
+    ["journaling-walking-voice", "Walking voice journal", 20, 30, 0, 2, "o", "Walk briskly for 20 minutes and talk through your day into a voice memo. Write down the one sentence that matters most when you get back.", OUT],
+    ["journaling-run-then-write", "Run, then write", 30, 45, 0, 3, "ho", "Go for a hard 20-minute run, then sit down and free-write a page while your head is still clear. Don't reread it until tomorrow.", OUT],
+    ["journaling-hike-check-in", "Hike and journal at the top", 60, 120, 0, 3, "o", "Hike somewhere with a climb and bring a small notebook. At the top, write about what's been on your mind and whether it looks different from up there.", OUT_DAY],
+    ["journaling-dance-then-write", "Dance it out, then write", 15, 25, 0, 3, "h", "Put on three fast songs and dance hard until you're out of breath. Then free-write for 10 minutes about how you feel right now.", NOT_LATE],
   ],
   lettering: [
     ["handwriting", "Handwriting practice", 15, 20, 0, 1, "h", "Fill a page with slow, deliberate letters. Copy a quote you like."],
@@ -125,6 +151,10 @@ const rows: Rows = {
     ["lettering-poster", "Hand-letter a poster", 45, 90, 1, 1, "h", "Buy a sheet of poster paper. Pencil in guidelines, sketch a short phrase, then ink it."],
     ["lettering-brush-pens", "Try a new pair of brush pens", 30, 45, 2, 1, "ho", "Buy two brush pens, one firm tip and one soft. Fill a page with the basic strokes in each."],
     ["lettering-calligraphy-class", "Take a calligraphy class", 90, 120, 3, 2, "o", "Book a beginner calligraphy or lettering class. Most supply the nibs, ink and paper.", NOT_LATE],
+    ["lettering-gps-letter-run", "Run a letter on the map", 30, 60, 0, 3, "o", "Plan a route whose streets trace one letter, like an L or a Z. Run it with a tracking app and see how clean the letterform came out.", OUT],
+    ["lettering-gps-word-ride", "Cycle a word on the map", 60, 120, 0, 3, "o", "Plan a cycling route whose streets spell a short word, one letter after another. Ride it with a tracking app and save the map image.", with_(OUT_DAY, { gear: ["bike"] })],
+    ["lettering-chalk-quote", "Chalk-letter a big quote", 30, 60, 1, 2, "h", "Buy sidewalk chalk and letter a short quote across your driveway or path, each letter knee-high. Draw guidelines first and step back often to check spacing.", OUT_DAY],
+    ["lettering-water-calligraphy", "Water calligraphy in a park", 20, 40, 1, 2, "o", "Buy a large cheap paintbrush, dip it in a bucket of water, and write big letters on dry pavement. Keep moving to a new patch as the strokes fade.", OUT_DAY],
   ],
 };
 

@@ -1,4 +1,4 @@
-import { DAY, NOT_LATE, OUT_DAY, type Rows, with_ } from "./helpers";
+import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Games & Puzzles activities, grouped by main interest. */
 const rows: Rows = {
@@ -15,6 +15,10 @@ const rows: Rows = {
     ["chess-club-visit", "Visit a chess club", 90, 180, 1, 2, "o", "Most clubs take drop-ins for a small fee. Ask to play someone near your level and go over the game after.", NOT_LATE],
     ["chess-book-chapter", "Work through a chess book", 30, 60, 2, 1, "how", "Buy a beginner tactics or strategy book. Solve each diagram before reading the answer, one chapter per session."],
     ["chess-coach-lesson", "Book a chess lesson", 45, 60, 3, 1, "h", "Book one online lesson with a coach and send them two recent games to go over together.", NOT_LATE],
+    ["chess-puzzle-intervals", "Chess puzzle intervals", 25, 35, 0, 3, "o", "Jog hard for 4 minutes, stop, and solve one tactics puzzle on your phone before your breathing settles. Do five rounds and note which ones you got wrong.", OUT],
+    ["chess-stamina-run", "Run, then play a rapid game", 45, 75, 0, 3, "ho", "Strong players train cardio for long games. Run 25 minutes at a steady, hard pace, then play a 10-minute game right after and see if your focus holds.", OUT],
+    ["chess-giant-park-chess", "Play giant chess in a park", 30, 60, 0, 2, "o", "Find a park with a giant outdoor chess set. Walk the board and carry the pieces yourself, and invite whoever is watching to play the winner.", OUT_DAY],
+    ["chess-blindfold-walk", "Replay a game on a walk", 15, 20, 0, 2, "ho", "Walk laps of your home or block while replaying a famous game in your head, saying each move aloud. Check a board afterward to see where you lost track."],
   ],
   games: [
     ["board-game", "Play a board game", 30, 90, 0, 1, "h", "Grab whoever's around and play a game. No screens.", { gear: ["board-games"] }],
@@ -29,6 +33,9 @@ const rows: Rows = {
     ["board-game-meetup", "Go to an open game night", 120, 180, 0, 2, "o", "Game stores and libraries host open game nights. Bring nothing; someone will teach you a game.", NOT_LATE],
     ["board-game-print-and-play", "Make a print-and-play game", 30, 60, 1, 1, "h", "Download a free print-and-play game, print it on card stock, cut out the pieces, and play a first round."],
     ["board-game-buy-new", "Buy and learn a new game", 45, 90, 3, 1, "h", "Pick a well-rated game for your usual group size. Read the rules alone first, then teach it at the table.", NOT_LATE],
+    ["games-capture-the-flag", "Play capture the flag", 45, 60, 0, 3, "o", "Get your game-night group to a park, split into two teams, and mark each base with a jacket. Tagged players jog back to their own side before rejoining.", with_(OUT_DAY, { also: ["friends"] })],
+    ["games-relay-charades", "Play relay charades outside", 30, 45, 0, 3, "o", "In a park, one person holds the word list 30 meters away. Each team's runner sprints over for a word, sprints back, and acts it out until the team guesses.", with_(OUT_DAY, { also: ["friends"] })],
+    ["games-charades", "Play a round of charades", 20, 40, 0, 2, "h", "Write 20 film, book and song titles on slips, split into two teams, and act them out against a one-minute timer. Stand up and use your whole body.", with_(NOT_LATE, { also: ["friends"] })],
   ],
   "card-games": [
     ["learn-card-game", "Learn a new card game", 20, 45, 0, 1, "h", "Look up the rules to a classic card game and teach it to someone.", { gear: ["cards"] }],
@@ -41,6 +48,10 @@ const rows: Rows = {
     ["card-memory-drill", "Card memory drill", 10, 15, 0, 1, "hw", "Shuffle, turn over 10 cards one at a time, then recall them in order. Add 2 cards each time you get it right.", { gear: ["cards"] }],
     ["card-small-box-game", "Buy a small-box card game", 30, 60, 2, 1, "h", "Pick a modern card game for 2 to 4 players, learn it, and play three rounds with whoever is around.", NOT_LATE],
     ["card-bridge-lesson", "Try a beginner bridge class", 90, 120, 2, 1, "o", "Many bridge clubs run beginner lessons for a small fee and will pair you with a partner on the day.", NOT_LATE],
+    ["card-games-deck-workout", "Deck-of-cards workout", 15, 25, 0, 3, "h", "Draw cards from a deck or a random-card app: hearts are squats, diamonds push-ups, clubs lunges, spades jumping jacks. The number is the reps; face cards are 10."],
+    ["card-games-standing-speed", "Play speed standing up", 10, 20, 0, 2, "h", "Play speed with someone at a kitchen counter, both standing. Play best of five and switch sides between rounds.", { gear: ["cards"] }],
+    ["card-games-racing-demon", "Play racing demon", 20, 40, 0, 2, "h", "Each player needs their own deck. Stand around a big table and race to play cards onto shared piles in the middle. Play to 100 points.", with_(NOT_LATE, { gear: ["cards"], also: ["friends"] })],
+    ["card-games-suit-hunt", "Card hunt race", 20, 30, 0, 3, "h", "Hide a deck around the yard. Each player races to collect all 13 cards of their suit, and the last one to finish hides the cards for the next round.", with_(OUT_DAY, { gear: ["cards"] })],
   ],
   puzzles: [
     ["jigsaw", "Work on a jigsaw puzzle", 20, 90, 0, 1, "h", "Edges first, then sort by color. Put on music, not a show.", { gear: ["jigsaw"] }],
@@ -55,6 +66,9 @@ const rows: Rows = {
     ["puzzle-book", "Start a puzzle book", 20, 45, 1, 1, "how", "Get a cheap book of logic puzzles or cryptic crosswords and finish the first three."],
     ["jigsaw-new-500", "Start a new jigsaw", 45, 120, 2, 1, "h", "Buy a 500-piece puzzle with a picture you like and finish the border in the first session."],
     ["puzzle-escape-room", "Do an escape room", 60, 90, 3, 2, "o", "Book a room for 2 to 6 people. Say everything you find out loud, and take a hint after 5 minutes stuck.", NOT_LATE],
+    ["puzzles-orienteering-course", "Run an orienteering course", 45, 90, 0, 3, "o", "Many parks have a permanent orienteering course with a free map to print. Plan each leg before you go, then jog from marker to marker and time yourself.", OUT_DAY],
+    ["puzzles-orienteering-event", "Enter a beginner orienteering event", 90, 150, 1, 3, "o", "Local orienteering clubs hold events with a beginner course for a few dollars, and many lend a compass. Ask for a quick map lesson at the start.", OUT_DAY],
+    ["puzzles-house-clue-hunt", "Build a clue hunt at home", 30, 45, 0, 2, "h", "Write 8 riddle clues, each pointing to a hiding spot in a different room. Hide them, then have someone race through the hunt while you time them."],
   ],
   "video-games": [
     ["strategy-game", "Play a strategy or puzzle game", 30, 90, 0, 1, "h", "Pick a game that makes you think, like a puzzle or strategy game, and play one focused session."],
@@ -67,6 +81,9 @@ const rows: Rows = {
     ["video-game-speedrun", "Try a speedrun route", 30, 60, 0, 2, "h", "Pick a game you know well, watch one beginner speedrun guide, and attempt the first section 5 times."],
     ["video-game-short-finish", "Finish a short game in one sitting", 45, 120, 1, 1, "h", "Buy a cheap game that takes under two hours to beat and play it start to finish."],
     ["arcade-visit", "Go to an arcade", 45, 90, 2, 2, "o", "Load a card with a set amount and pick one game to get good at instead of trying everything.", NOT_LATE],
+    ["video-games-dance-workout", "Dance game workout", 20, 40, 0, 3, "h", "Play a dance game for 20 minutes straight on the hardest songs you can pass, with full arm movements. Rest for one song between hard ones and drink water."],
+    ["video-games-fitness-game", "Motion or VR fitness game session", 20, 30, 0, 3, "h", "Clear space around you and play a motion-controlled or VR boxing or fitness game on its highest intensity for 20 minutes."],
+    ["video-games-real-sport", "Play your game's sport for real", 30, 60, 0, 3, "o", "If you play a sports game, go play the real thing: shoot hoops, kick a ball around, or join a pickup game. Try the move you always use in the game.", with_(OUT_DAY, { gear: ["ball"], also: ["sports"] })],
   ],
   trivia: [
     ["trivia-news-quiz", "Take a weekly news quiz", 5, 10, 0, 1, "hw", "Most news sites run a weekly quiz. Take it, then read up on the question you missed."],
@@ -80,6 +97,8 @@ const rows: Rows = {
     ["trivia-host-night", "Host a trivia night", 60, 120, 1, 2, "h", "Write three rounds of 8 questions, split guests into teams, and keep score on paper.", with_(NOT_LATE, { also: ["hosting"] })],
     ["trivia-pub-quiz", "Go to a pub quiz", 90, 150, 1, 2, "o", "Find a weekly trivia night, join or form a team of 3 to 6, and write down every answer you didn't know."],
     ["trivia-party-game", "Play a trivia party game", 30, 60, 3, 1, "h", "Buy a trivia party game, get 3 to 6 people together, and play one full game.", NOT_LATE],
+    ["trivia-running-quiz", "Running quiz", 25, 40, 0, 3, "o", "Load 10 trivia questions on your phone before a run. Answer one at each block, and sprint the next block for every one you get wrong.", OUT],
+    ["trivia-buzzer-race", "Trivia buzzer race", 30, 45, 0, 3, "o", "Put a ball or cone 20 meters away in a yard or park. Read a question out; players race to touch it, and the first one there gets to answer.", with_(OUT_DAY, { also: ["friends"] })],
   ],
   "tabletop-rpg": [
     ["rpg-npc-list", "Invent five characters", 10, 15, 0, 1, "hw", "Write five non-player characters in one line each: name, job, and one odd habit."],
@@ -93,6 +112,9 @@ const rows: Rows = {
     ["rpg-store-night", "Join a game store RPG night", 180, 240, 1, 2, "o", "Many game stores run drop-in tabletop nights for beginners, free or for a small fee. Ask for a table for new players.", NOT_LATE],
     ["rpg-paid-online-session", "Book a seat at an online game", 180, 240, 2, 1, "h", "Some game masters run paid online sessions for beginners. Book one seat for a single session.", NOT_LATE],
     ["rpg-starter-set", "Get a starter set", 30, 60, 3, 1, "h", "Buy a starter box with dice, rules, and an adventure. Read the rules and the first scene this session."],
+    ["tabletop-rpg-larp-day", "Try a beginner live-action game", 180, 300, 3, 3, "o", "Many live-action role-play groups run beginner days with loaner costumes and padded weapons. Book a spot, make a simple character, and play outdoors all afternoon.", OUT_DAY],
+    ["tabletop-rpg-fencing-class", "Take a historical fencing class", 60, 90, 2, 3, "o", "Book a beginner class in historical sword fighting. Feeling how a real fight moves will make your combat scenes and descriptions much better.", with_(NOT_LATE, { also: ["martial-arts"] })],
+    ["tabletop-rpg-scout-hike", "Scout an adventure on a hike", 60, 120, 0, 2, "o", "Hike a trail with ruins, caves or old buildings and note five spots that could become scenes. Sketch a rough map of the route when you get home.", with_(OUT_DAY, { also: ["hiking"] })],
   ],
   cubing: [
     ["cube-notation", "Learn cube notation", 10, 15, 0, 1, "how", "Learn what R, U, F and the ' and 2 marks mean, then read through three short algorithms."],
@@ -106,6 +128,10 @@ const rows: Rows = {
     ["cube-tension-lube", "Tune up your cube", 15, 20, 1, 1, "h", "Buy a small bottle of cube lube, pop a center cap, adjust the tension, and add a drop to the core.", { gear: ["puzzle-cube"] }],
     ["cube-speed-cube", "Get a speed cube", 30, 60, 2, 1, "h", "Buy a basic magnetic speed cube and learn the first layer on it with a beginner guide."],
     ["cube-competition", "Go to a cubing competition", 120, 240, 2, 1, "o", "Official competitions charge a small entry fee and welcome first-timers. Bring your cube and know your average.", DAY],
+    ["cubing-air-algorithms", "Air-cube your algorithms on a walk", 10, 20, 0, 2, "ho", "Walk laps of your home or block and run through your algorithms in your head, moving your fingers through each turn as you say the notation."],
+    ["cubing-heart-rate-solves", "Solve with your heart racing", 20, 30, 0, 3, "ho", "Run hard for 3 minutes, then do one timed solve straight away. Repeat five times; it trains you to stay calm when competition nerves hit.", with_(OUT, { gear: ["puzzle-cube"] })],
+    ["cubing-relay-race", "Cube relay race", 20, 30, 0, 3, "o", "Put scrambled cubes on a bench across a park. Each player sprints over, solves one layer, sprints back, and tags the next teammate.", with_(OUT_DAY, { gear: ["puzzle-cube"], also: ["friends"] })],
+    ["cubing-competition-runner", "Volunteer as a competition runner", 120, 240, 0, 2, "o", "Cubing competitions need volunteers to carry cubes between the scrambling and solving tables all day. Sign up as a runner and watch fast solvers up close.", DAY],
   ],
   "game-design": [
     ["game-design-house-rule", "Write a house rule", 10, 20, 0, 1, "how", "Pick a game you know and write one rule change that fixes its most boring part. Try it next time you play."],
@@ -119,6 +145,9 @@ const rows: Rows = {
     ["game-design-print-deck", "Print a prototype deck", 30, 60, 2, 1, "ho", "Lay out the cards for your game idea, print them on card stock at a print shop, and play a round."],
     ["game-design-book", "Read a game design book", 30, 45, 2, 1, "how", "Buy a well-regarded game design book, read one chapter, and apply one idea to your own prototype."],
     ["game-design-workshop", "Take a game design workshop", 120, 180, 3, 2, "o", "Look for a one-day game design or game coding workshop at a library, maker space, or college.", NOT_LATE],
+    ["game-design-park-game", "Invent and playtest a running game", 45, 60, 0, 3, "o", "Invent a tag or ball game with one new rule, play it in a park with friends, and change one rule between rounds. Write down the most fun version.", with_(OUT_DAY, { also: ["friends"] })],
+    ["game-design-obstacle-level", "Build a real-world obstacle level", 30, 60, 0, 3, "ho", "Lay out a simple obstacle course in a yard or park like a game level: a start, three checkpoints, a finish. Run it against a timer and tune it until it's hard but fair.", OUT_DAY],
+    ["game-design-active-party-game", "Design a game played on your feet", 20, 40, 0, 2, "h", "Design a party game where players move around the room, like a charades or hide-and-seek variant with one new rule. Playtest it with whoever's home.", NOT_LATE],
   ],
 };
 

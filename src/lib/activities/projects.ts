@@ -1,4 +1,4 @@
-import { DAY, NOT_LATE, OUT_DAY, type Rows } from "./helpers";
+import { DAY, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Side project activities, grouped by main interest. */
 const rows: Rows = {
@@ -13,6 +13,8 @@ const rows: Rows = {
     ["hustle-flyers", "Put up flyers", 45, 60, 1, 2, "o", "Print 10 flyers for your service and pin them on boards at a library, café or laundromat.", DAY],
     ["hustle-business-cards", "Order simple business cards", 30, 45, 2, 1, "h", "Design a plain card with your name, service and contact details. Order a small batch of 50.", { gear: ["computer"] }],
     ["hustle-coworking-day", "Spend a day on it at a coworking space", 120, 240, 3, 2, "o", "Buy a day pass and spend it only on your side project. Write three goals before you sit down.", DAY],
+    ["side-hustle-flyer-route", "Deliver flyers door to door", 60, 90, 1, 3, "o", "Print 100 flyers for your service and deliver them on foot to every door on a few nearby streets. Keep a fast pace and note which streets you covered.", OUT_DAY],
+    ["side-hustle-physical-gig", "Take one physical side job", 120, 240, 0, 3, "o", "Offer yard work, moving help or garden cleanup to neighbors for a set price. Do one job this weekend and ask for a short review afterward.", OUT_DAY],
   ],
   selling: [
     ["selling-pick-five", "Pick 5 things to sell", 10, 15, 0, 2, "h", "Walk through your home and pull out five things you don't use that are in good shape."],
@@ -25,6 +27,8 @@ const rows: Rows = {
     ["selling-thrift-flip", "Find one item to resell", 45, 90, 2, 2, "o", "Visit a thrift store with a $20 limit. Check sold prices on your phone before you buy anything.", NOT_LATE],
     ["selling-make-batch", "Make a small batch to sell", 60, 120, 2, 2, "h", "Make 5 of one simple thing you're good at. Work out the cost per item and price at about three times that."],
     ["selling-market-stall", "Rent a market stall", 180, 300, 3, 3, "o", "Book a table at a flea market or yard sale day. Price everything the night before and bring small change.", OUT_DAY],
+    ["selling-yard-sale", "Haul and stage a yard sale", 180, 300, 0, 3, "h", "Carry everything out early, set up tables by category, and price each item with tape. Restage the tables every hour as things sell.", OUT_DAY],
+    ["selling-garage-sort", "Clear a storage space for selling", 60, 120, 0, 3, "h", "Carry every box out of a garage, attic or closet, lifting with your legs. Sort into sell, donate and keep, and bag the donate pile by the door.", { also: ["organizing"] }],
   ],
   content: [
     ["content-reply-comments", "Reply to comments", 5, 10, 0, 1, "how", "Answer every comment on your last three posts. Note any question that could become its own post."],
@@ -37,6 +41,8 @@ const rows: Rows = {
     ["content-batch-week", "Batch a week of posts", 60, 120, 0, 2, "h", "Write captions and make visuals for five posts in one sitting, then schedule them.", { gear: ["computer"] }],
     ["content-clip-mic", "Get a clip-on mic", 30, 45, 2, 1, "ho", "Buy a basic clip-on microphone. Record the same 30 seconds with and without it and compare."],
     ["content-light-setup", "Set up a simple light", 20, 30, 3, 1, "h", "Buy a small LED panel. Place it at 45 degrees to your face and test three heights on camera."],
+    ["content-hike-vlog", "Film a hike", 60, 120, 0, 3, "o", "Hike a trail at a good pace and film ten short clips along the way. Edit them into a one-minute video with the steepest part in the middle.", OUT_DAY],
+    ["content-dance-video", "Learn and film a short dance", 30, 45, 0, 3, "h", "Pick a popular short dance, practice it until you can do it without looking, then film five full-energy takes and post the best one.", with_(NOT_LATE, { also: ["dance"] })],
   ],
   building: [
     ["build-one-sentence", "Define the project in one sentence", 5, 10, 0, 1, "how", "Who is it for, what does it do, and how will you know it worked? One sentence."],
@@ -50,6 +56,8 @@ const rows: Rows = {
     ["build-cafe-session", "Work on it at a café", 60, 120, 1, 2, "o", "Take your laptop or notebook to a café, buy a drink, and finish two tasks without checking your phone."],
     ["build-domain-name", "Buy a domain name", 15, 20, 2, 1, "hw", "Search a few names, pick one that's short and easy to spell, and register it for a year.", { gear: ["computer"] }],
     ["build-prototype-parts", "Buy parts for a rough prototype", 60, 120, 3, 2, "ho", "Buy the cheapest materials that let you make a working version of your physical product. Build it ugly first."],
+    ["building-workspace-clearout", "Clear a space to build in", 60, 120, 0, 3, "h", "Pick a garage corner or spare room. Haul out everything that isn't for your project, move the furniture, and set up one clear work area.", { also: ["organizing"] }],
+    ["building-workbench", "Build a sturdy workbench", 120, 240, 3, 3, "h", "Buy lumber and screws, carry them in, cut the pieces, and assemble a simple workbench for your project. Check that it doesn't wobble before you use it.", { gear: ["tools"] }],
   ],
 };
 

@@ -14,6 +14,7 @@ const rows: Rows = {
     ["recipe-library-cookbook", "Borrow a cookbook", 30, 45, 0, 1, "o", "Pick a cookbook at the library, flip through it, and mark three recipes to cook this week.", DAY],
     ["recipe-family-dish", "Cook a family recipe", 45, 90, 1, 2, "h", "Call a relative, ask how they make one dish, and write down real amounts as you cook it.", NOT_LATE],
     ["recipe-dinner-for-friends", "Cook dinner for friends", 90, 150, 3, 3, "h", "Invite two or three people. Make one dish ahead, cook one on the night, and buy dessert.", NOT_LATE],
+    ["recipes-bike-for-ingredients", "Bike to the shops for a new recipe", 45, 90, 2, 3, "o", "Pick a recipe that needs one ingredient your corner store doesn't carry. Ride to a market a few miles away for it and bring the haul home in a backpack.", with_(OUT_DAY, { gear: ["bike"] })],
   ],
   baking: [
     ["bake", "Bake something", 60, 180, 1, 2, "h", "Muffins, bread, or cookies. Follow the recipe exactly the first time.", { gear: ["oven"] }],
@@ -26,6 +27,9 @@ const rows: Rows = {
     ["baking-focaccia", "Bake focaccia", 60, 150, 1, 1, "h", "Mix a wet dough, let it rise 2 hours in an oiled pan, dimple it with oily fingers, salt it, and bake at 450°F for about 20 minutes.", { gear: ["oven"] }],
     ["baking-bakery-study", "Study a good bakery", 20, 45, 1, 1, "o", "Buy one croissant or loaf from a good bakery, cut it open, and note the crumb and layers you'd want to copy.", DAY],
     ["baking-class", "Bread or pastry class", 120, 240, 3, 2, "o", "Book a one-day class in bread, laminated pastry, or cake decorating."],
+    ["baking-hand-knead-bread", "Knead bread dough by hand", 15, 25, 1, 3, "h", "Mix flour, water, yeast, and salt, then knead hard for 15 minutes: push with the heel of your hand, fold, turn, repeat. Stop when it's smooth and springs back."],
+    ["baking-bread-day", "Bread-baking day", 180, 240, 2, 3, "h", "Mix and hand-knead three doughs back to back, like a sandwich loaf, rolls, and pizza dough. Shape and bake them in turn, washing up as you go.", { gear: ["oven"] }],
+    ["baking-hand-whipped-meringue", "Whip meringue by hand", 30, 45, 1, 2, "h", "Whisk 3 egg whites with a balloon whisk, switching arms, until stiff, then beat in sugar a spoonful at a time. Spoon into small cookies and bake low and slow.", { gear: ["oven"] }],
   ],
   technique: [
     ["knife-skills", "Knife skills practice", 15, 20, 0, 1, "h", "Dice an onion, julienne a carrot, mince garlic. Slow and safe."],
@@ -40,6 +44,8 @@ const rows: Rows = {
     ["technique-sheet-pan-roast", "Roast vegetables properly", 30, 45, 0, 1, "h", "Cut evenly, toss with oil and salt, spread out with space on a sheet pan, and roast at 425°F until browned, turning once.", { gear: ["oven"] }],
     ["technique-whole-chicken", "Break down a whole chicken", 20, 30, 2, 2, "h", "Cut a whole chicken into eight pieces with a sharp knife, following a video. Save the carcass for stock and wash the board in hot soapy water."],
     ["technique-knife-class", "Knife skills class", 90, 150, 3, 1, "o", "Book a hands-on knife skills class at a cooking school or kitchen shop."],
+    ["technique-jar-butter", "Shake cream into butter", 15, 20, 1, 3, "h", "Half-fill a jar with cold heavy cream, seal it tight, and shake hard for 10–15 minutes until the butter separates. Rinse it in cold water and salt it."],
+    ["technique-fresh-pasta-by-hand", "Roll fresh pasta by hand", 60, 90, 1, 3, "h", "Knead a stiff egg-and-flour dough for 10 minutes, rest it 30, then roll it paper-thin with a rolling pin and cut ribbons. Rolling by hand is a real arm workout."],
   ],
   "meal-prep": [
     ["meal-prep", "Meal prep for two days", 60, 120, 2, 2, "h", "Cook one grain, one protein, and two vegetables. Box them up."],
@@ -52,6 +58,8 @@ const rows: Rows = {
     ["mealprep-egg-muffins", "Prep egg muffins", 30, 40, 1, 1, "h", "Whisk 12 eggs with chopped vegetables and cheese, pour into a muffin tin, and bake at 350°F for 20 minutes. Keeps 4 days.", { gear: ["oven"] }],
     ["mealprep-sheet-pan", "Sheet-pan prep", 40, 60, 1, 1, "h", "Roast two vegetables and one protein on two trays at 425°F, then portion into four containers.", { gear: ["oven"] }],
     ["mealprep-freezer-burritos", "Make freezer burritos", 45, 60, 2, 2, "h", "Fill 8 tortillas with rice, beans, cheese, and salsa, roll tight, wrap each in foil, and freeze."],
+    ["meal-prep-batch-marathon", "Batch-cooking marathon", 150, 240, 3, 3, "h", "Cook four recipes back to back, like a soup, a stew, a grain, and a stir-fry. Stay on your feet, wash up as you go, and portion it all for the fridge and freezer."],
+    ["meal-prep-walk-grocery-haul", "Walk the weekly shop home", 45, 90, 2, 3, "o", "Take a backpack and two sturdy bags, walk to the store, buy what's on your meal plan, and carry it home. Heavy items go in the backpack; split the rest evenly.", OUT_DAY],
   ],
   healthy: [
     ["snack-scratch", "Make a healthy snack from scratch", 10, 15, 0, 1, "h", "Hummus, energy balls, or veggie sticks with a homemade dip."],
@@ -64,6 +72,10 @@ const rows: Rows = {
     ["healthy-label-check", "Compare three labels", 10, 15, 0, 1, "hw", "Compare labels on three things you buy often, like bread, cereal, and yogurt. Note sugar and fiber per serving."],
     ["healthy-veg-soup", "Make a vegetable soup", 30, 45, 1, 1, "h", "Soften onion, carrot, and celery in oil, add any vegetables and stock, simmer 20 minutes, and blend half of it back in."],
     ["healthy-cooking-class", "Healthy cooking class", 90, 150, 3, 1, "o", "Book a class on quick weeknight vegetables or whole grains."],
+    ["healthy-market-walk-haul", "Walk to a farmers market and carry it home", 60, 120, 2, 3, "o", "Walk to a farmers market or greengrocer at least a mile away, fill a backpack with the week's vegetables and fruit, and walk it home at a brisk pace.", OUT_DAY],
+    ["healthy-bike-produce-run", "Bike to buy fresh produce", 30, 60, 2, 3, "o", "Ride to a market or grocery store instead of driving, load a backpack or panniers with fruit and vegetables, and ride home.", with_(OUT_DAY, { gear: ["bike"] })],
+    ["healthy-pick-your-own", "Pick your own fruit", 60, 150, 2, 2, "o", "Find a pick-your-own farm in season, pick a few pounds of berries, apples, or beans, and plan two meals around them.", OUT_DAY],
+    ["healthy-pantry-overhaul", "Overhaul your pantry", 30, 60, 0, 2, "h", "Pull everything out, wipe the shelves, toss what's expired, and put whole grains, beans, nuts, and canned vegetables front and center at eye level."],
   ],
   "plant-based": [
     ["plant-chickpea-mash", "Chickpea salad sandwich", 10, 15, 0, 1, "hw", "Mash a can of chickpeas with mustard, lemon, chopped pickle, and salt, and spread it on bread."],
@@ -76,6 +88,9 @@ const rows: Rows = {
     ["plant-meatless-swap", "Make a favorite dish meatless", 30, 60, 1, 1, "h", "Swap the meat in a dish you know well for lentils, mushrooms, or beans, and keep everything else the same."],
     ["plant-new-protein", "Try a new plant protein", 30, 45, 2, 1, "h", "Buy tempeh, seitan, or extra-firm tofu and cook it two ways, one seared and one braised in sauce. Compare."],
     ["plant-vegetarian-restaurant", "Eat at a vegetarian restaurant", 45, 90, 3, 1, "o", "Order two dishes you couldn't have named before, and write down one idea to cook at home.", NOT_LATE],
+    ["plant-based-batch-day", "Plant-based batch day", 120, 180, 2, 3, "h", "Cook a pot of beans, a big pot of grains, a pan of greens, and two sauces in one session. Keep moving, wash up as you go, and box it all for the week."],
+    ["plant-based-hand-knead-seitan", "Knead your own seitan", 60, 90, 1, 3, "h", "Mix vital wheat gluten with stock and spices, then knead hard for 10–15 minutes until it turns stretchy and rubbery. Simmer it gently in broth for an hour."],
+    ["plant-based-homemade-tofu", "Make tofu from scratch", 90, 120, 1, 2, "h", "Blend soaked soybeans with water, squeeze the milk out through a cloth once it's cool enough to handle, boil it, stir in a coagulant, and press the curds.", { gear: ["blender"] }],
   ],
   "world-food": [
     ["new-cuisine", "Cook a dish from a new country", 45, 90, 2, 2, "h", "Pick a country whose food you've never cooked and make one classic dish."],
@@ -89,6 +104,8 @@ const rows: Rows = {
     ["world-corn-tortillas", "Press corn tortillas", 30, 45, 1, 1, "h", "Mix masa harina with warm water and salt into a soft dough, press 12 balls flat between plastic, and cook about a minute per side in a dry pan."],
     ["world-curry-paste", "Curry paste from scratch", 45, 60, 2, 2, "h", "Blend chilies, shallots, garlic, ginger, lemongrass, and toasted spices. Cook a curry with half and freeze the rest."],
     ["world-new-restaurant", "Try a new cuisine out", 45, 90, 3, 1, "o", "Pick a cuisine you've never eaten, ask the staff what they'd order, and note one flavor to recreate.", NOT_LATE],
+    ["world-food-hand-pulled-noodles", "Hand-pull noodles", 60, 90, 0, 3, "h", "Knead a flour, water, and salt dough hard for 10 minutes and rest it 30. Stretch each strip wide, slapping it on the counter until thin, then boil and dress with chili oil."],
+    ["world-food-bike-crawl", "Bike a food crawl", 90, 180, 3, 3, "o", "Plan a route through two or three neighborhoods known for different cuisines. Ride between them and order one small dish at each stop.", with_(OUT_DAY, { gear: ["bike"] })],
   ],
   grilling: [
     ["grill-dry-rub", "Mix a dry rub", 10, 15, 0, 1, "h", "Mix 2 tbsp brown sugar, 1 tbsp each paprika and salt, and 1 tsp each garlic powder, black pepper, and chili. Store in a jar."],
@@ -101,6 +118,9 @@ const rows: Rows = {
     ["grill-burgers", "Grill better burgers", 30, 40, 2, 2, "h", "Shape loose half-inch patties with a thumb dent in the middle, salt just before grilling, flip once, and cook to 160°F.", with_(OUT, { gear: ["grill"] })],
     ["grill-bbq-joint", "Eat at a barbecue spot", 45, 90, 2, 1, "o", "Order a sampler, look for the smoke ring and bark, and ask what wood they use.", NOT_LATE],
     ["grill-smoked-ribs", "Smoke a rack of ribs", 180, 300, 3, 2, "h", "Set up indirect heat at about 250°F with a handful of wood chunks on the coals. Cook the ribs 3–4 hours, adding fuel as needed.", with_(OUT, NOT_LATE, { gear: ["grill"] })],
+    ["grilling-run-a-cookout", "Haul, set up, and run a cookout", 150, 240, 3, 3, "h", "Carry out the grill, fuel, cooler, and tables, cook in batches for a group, then break it all down and scrub the grates. Get help with anything heavy.", with_(OUT_DAY, { gear: ["grill"] })],
+    ["grilling-hike-in-cookout", "Hike-in cookout", 120, 240, 2, 3, "o", "Find a trail with a picnic area that has grills. Pack food and charcoal in a backpack, hike in, cook lunch, and carry all your trash back out.", OUT_DAY],
+    ["grilling-yard-setup", "Get the yard cookout-ready", 30, 60, 0, 2, "h", "Sweep the patio, hose down the table and chairs, pull the weeds by the grill spot, and carry the seating into place with room to move around the heat.", OUT_DAY],
   ],
   "coffee-tea": [
     ["coffee-tasting-note", "Write a tasting note", 5, 10, 0, 1, "hw", "Sip your next coffee or tea slowly and write three words each for smell, taste, and aftertaste."],
@@ -113,6 +133,10 @@ const rows: Rows = {
     ["tea-shop-tasting", "Taste at a tea shop", 30, 60, 2, 1, "o", "Ask to taste a green, an oolong, and a black tea, and buy a small pouch of the one you liked most.", DAY],
     ["coffee-roastery-tasting", "Roastery tasting", 45, 60, 2, 1, "o", "Visit a local roaster, ask for a tasting flight or cupping, and buy a small bag of your favorite.", DAY],
     ["coffee-brewing-class", "Coffee brewing class", 90, 150, 3, 1, "o", "Book a home-brewing or espresso basics class at a café or roaster."],
+    ["coffee-tea-pan-roast", "Roast coffee beans in a pan", 20, 30, 2, 2, "h", "Roast green coffee beans in a heavy pan over medium heat, stirring nonstop for 12–15 minutes until they crack and brown. Open a window, then cool them in a colander."],
+    ["coffee-tea-cafe-crawl-on-foot", "Walking café crawl", 60, 120, 2, 2, "o", "Map three specialty cafés a mile or more apart, walk between them, and order the same small drink at each so you can compare.", DAY],
+    ["coffee-tea-bike-to-roaster", "Bike to a roaster for fresh beans", 45, 90, 2, 3, "o", "Ride to a local roaster a few miles away, ask what was roasted this week, buy a small bag, and ride home with it in a backpack.", with_(OUT_DAY, { gear: ["bike"] })],
+    ["coffee-tea-hike-thermos", "Brew tea at the top of a hike", 90, 180, 0, 3, "o", "Pack a thermos of just-boiled water, loose tea, and a cup. Hike to a viewpoint, brew it there, and drink it slowly before heading down.", OUT_DAY],
   ],
   fermenting: [
     ["ferment-check-jars", "Check on your ferments", 5, 10, 0, 1, "h", "Press the vegetables back under the brine, wipe the rim, and loosen the lid to let gas out. Taste with a clean spoon."],
@@ -126,6 +150,8 @@ const rows: Rows = {
     ["ferment-small-batch-jam", "Small-batch fridge jam", 30, 45, 1, 1, "h", "Cook 1 lb chopped fruit with 1 cup sugar and a squeeze of lemon until a drop gels on a cold plate. Refrigerate and use within three weeks."],
     ["ferment-kimchi", "Make kimchi", 60, 90, 2, 2, "h", "Salt a napa cabbage for 2 hours, rinse, and mix with a paste of chili flakes, garlic, ginger, fish sauce, and scallion. Pack into clean jars, leave a day at room temperature, then refrigerate."],
     ["ferment-workshop", "Fermentation workshop", 90, 150, 3, 1, "o", "Book a hands-on class where you make a jar of kraut or kimchi to take home."],
+    ["fermenting-pound-big-kraut", "Pound a big batch of kraut", 60, 90, 2, 3, "h", "Shred 10 pounds of cabbage, salt it at 2% of the weight, and pound it with a rolling pin until brine covers it, about 20 hard minutes. Pack it into a crock or jars."],
+    ["fermenting-canning-day", "Canning day", 180, 300, 3, 3, "h", "Put up a bushel of tomatoes or peaches with a tested water-bath recipe: blanch, peel, fill, and process in batches. Lift full pots with both hands."],
   ],
 };
 

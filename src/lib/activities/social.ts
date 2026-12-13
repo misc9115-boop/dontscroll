@@ -15,6 +15,9 @@ const rows: Rows = {
     ["friend-movie", "See a movie with a friend", 120, 180, 2, 1, "o", "Pick a showing this week, invite one person, and get a drink after to talk about it.", NOT_LATE],
     ["friend-dinner-out", "Get dinner with a friend", 60, 120, 3, 1, "o", "Pick a place neither of you has tried and keep the phones in your pockets.", NOT_LATE],
     ["friend-class-together", "Take a class with a friend", 60, 120, 3, 2, "o", "Book a one-time pottery, climbing, or cooking class together. Learning something new side by side is a good way to catch up.", NOT_LATE],
+    ["friends-pickup-game", "Pickup game with friends", 60, 120, 0, 3, "o", "Get four or more friends to a park court or field for basketball, soccer, or ultimate. Pick teams fast and play hard for an hour.", with_(OUT_DAY, { also: ["sports"] })],
+    ["friends-help-move", "Help a friend move", 120, 240, 0, 3, "o", "Show up early with gloves and water. Carry boxes, lift with your legs, and put two people on anything heavy.", with_(DAY, { also: ["kindness"] })],
+    ["friends-dance-night", "Dance night at home", 60, 120, 0, 3, "h", "Invite a few friends, push the furniture back, and take turns picking fast songs. Dance for at least an hour.", with_(NOT_LATE, { also: ["dance"] })],
   ],
   family: [
     ["call-family", "Call a family member", 15, 45, 0, 1, "how", "Call a parent, sibling, or grandparent just to catch up.", NOT_LATE],
@@ -29,6 +32,8 @@ const rows: Rows = {
     ["family-letter", "Write a relative a letter", 15, 30, 1, 1, "h", "Handwrite a page about what's new and one thing you appreciate about them. Mail it today."],
     ["family-recipe", "Learn a family recipe", 45, 90, 2, 2, "h", "Ask the relative who makes it to cook it with you, in person or on a video call."],
     ["family-lunch-out", "Take a parent or grandparent to lunch", 60, 90, 3, 1, "o", "Your treat. Ask them what they were doing at your age.", NOT_LATE],
+    ["family-run-around-kids", "Run around with the kids", 30, 60, 0, 3, "o", "Take the kids or younger relatives to a park and play tag, relay races, or soccer. Run with them instead of watching from the bench.", OUT_DAY],
+    ["family-yard-day", "Do a yard day for a parent", 120, 240, 0, 3, "o", "Spend a morning at a parent's or grandparent's place raking, mowing, weeding, and hauling bags to the curb. Stay for lunch after.", OUT_DAY],
   ],
   relationships: [
     ["partner-appreciation", "Tell your partner one thing you appreciate", 5, 5, 0, 1, "how", "Name something specific they did this week and why it mattered to you. Say it or text it."],
@@ -42,6 +47,9 @@ const rows: Rows = {
     ["date-night-home", "Date night at home", 60, 120, 1, 1, "h", "Cook something together, dim the lights, and put both phones in another room.", NOT_LATE],
     ["date-dinner-out", "Go out to dinner together", 90, 150, 3, 1, "o", "Try a place neither of you has been. Each bring one question you've never asked the other.", NOT_LATE],
     ["date-try-something-new", "Try something new together", 60, 180, 3, 2, "o", "Book a class, a climbing session, or a workshop that's new to both of you.", NOT_LATE],
+    ["relationships-home-circuit", "Work out together at home", 20, 30, 0, 3, "h", "Clear the floor and do a 20-minute circuit together: squats, push-ups, lunges, and planks. Take turns calling the next move and keep each other going."],
+    ["relationships-dance-class", "Take a dance class together", 60, 90, 3, 3, "o", "Book a beginner salsa or swing class for two. Expect to sweat and to step on each other's feet.", with_(NOT_LATE, { also: ["dance"] })],
+    ["relationships-long-walk", "Long walk-and-talk together", 90, 150, 0, 2, "o", "Pick a spot 4–6 miles away, walk there together talking the whole way, and take transit back if you're tired.", OUT_DAY],
   ],
   hosting: [
     ["plan-potluck", "Plan a potluck", 20, 20, 0, 1, "how", "Pick a date, invite five people, and ask everyone to bring one dish."],
@@ -55,6 +63,8 @@ const rows: Rows = {
     ["host-dinner", "Host a small dinner", 120, 180, 3, 2, "h", "Invite three or four people, cook one big dish, and ask someone to bring dessert.", NOT_LATE],
     ["host-brunch", "Host a weekend brunch", 90, 150, 3, 2, "h", "Eggs, bread, fruit, and coffee for four. Prep the night before so you can sit down too.", DAY],
     ["host-cookout", "Host a cookout", 120, 240, 3, 2, "h", "Invite a few friends or neighbors, grill simple things, and have one vegetarian option.", with_(OUT_DAY, { gear: ["grill"] })],
+    ["hosting-party-reset", "Set up and reset after a party", 60, 120, 0, 3, "h", "Move the furniture and set out tables and chairs. After the guests leave, wash up, haul the trash and recycling, and put every room back in under an hour."],
+    ["hosting-hike-and-lunch", "Host a hike and lunch", 180, 300, 2, 3, "o", "Invite a few people for a morning hike on a trail everyone can manage, then feed them at your place. Make the food the night before.", OUT_DAY],
   ],
   community: [
     ["volunteer", "Volunteer for a few hours", 120, 180, 0, 2, "o", "Food bank, animal shelter, or community garden. Many take walk-ins.", DAY],
@@ -68,6 +78,9 @@ const rows: Rows = {
     ["shop-local", "Buy from a local business", 20, 45, 2, 1, "o", "Get one thing you need from an independent shop instead of a big chain, and learn the owner's name.", NOT_LATE],
     ["community-center-class", "Take a community center class", 60, 120, 2, 2, "o", "Check your community center's schedule and sign up for one drop-in session.", NOT_LATE],
     ["local-fundraiser", "Go to a local fundraiser", 60, 120, 3, 2, "o", "A school dinner, a charity run, a library book sale. The money stays in your area.", NOT_LATE],
+    ["community-charity-5k", "Run a charity 5K", 60, 120, 3, 3, "o", "Sign up for a local charity run and jog as much of it as you can. Pick up your race number the day before.", with_(OUT_DAY, { also: ["running"] })],
+    ["community-build-day", "Volunteer on a home build", 240, 480, 0, 3, "o", "Sign up for a build day with a home-building charity. You'll carry lumber, hammer, and paint under a site supervisor's direction.", DAY],
+    ["community-trail-work-day", "Join a trail work day", 180, 300, 0, 3, "o", "Parks and trail groups run volunteer days clearing brush, moving rocks, and fixing drainage. Wear boots and gloves; they supply the tools.", OUT_DAY],
   ],
   "new-people": [
     ["local-meetup", "Go to a local meetup or club", 60, 180, 1, 2, "o", "Find a run club, book club, or hobby meetup and show up."],
@@ -82,6 +95,9 @@ const rows: Rows = {
     ["group-hike-join", "Join a group walk or hike", 60, 180, 0, 2, "o", "Walking and hiking clubs welcome newcomers. Walk next to someone new for the first mile.", OUT_DAY],
     ["pub-trivia-join", "Join a team at trivia night", 90, 150, 2, 1, "o", "Go to a bar or café trivia night alone and ask the host to put you on a team that's short a player.", NOT_LATE],
     ["group-class-pairs", "Take a group class where you pair up", 60, 90, 3, 2, "o", "Dance, pottery, or improv. Classes where you work with a partner make talking easy.", NOT_LATE],
+    ["new-people-run-club", "Try a social run club", 45, 90, 0, 3, "o", "Find a free run club with a beginner pace group. Run with them once and stay for the coffee or drink after.", with_(OUT, NOT_LATE, { also: ["running"] })],
+    ["new-people-drop-in-sports", "Go to drop-in sports", 60, 120, 1, 3, "o", "Find a drop-in volleyball, basketball, or soccer session that mixes players into teams on the spot. Introduce yourself to your team before the first game.", with_(NOT_LATE, { also: ["sports"] })],
+    ["new-people-yard-games", "Invite neighbors for yard games", 60, 120, 0, 2, "h", "Set up badminton, a ball game, or a tossing game in your yard or courtyard, and knock on a few doors to invite neighbors you haven't met.", with_(OUT_DAY, { also: ["community"] })],
   ],
   kindness: [
     ["small-favor", "Do a small favor unasked", 10, 20, 0, 1, "how", "Take out a neighbor's bin, bring a coworker a coffee, wash someone's dish."],
@@ -96,6 +112,7 @@ const rows: Rows = {
     ["cook-extra-portion", "Cook extra for someone", 30, 60, 1, 2, "h", "Make a double batch of dinner and bring a portion to someone who's busy, sick, or new to the area.", NOT_LATE],
     ["food-bank-donation", "Stock a food bank shelf", 20, 30, 2, 1, "o", "Buy ten staples like canned beans, rice, and peanut butter, and drop them at a food bank or pantry bin."],
     ["care-package", "Send a care package", 30, 45, 3, 1, "ho", "Snacks, a note, and something comforting for someone going through a hard time. Mail it today."],
+    ["kindness-neighbor-yard-work", "Do yard work for a neighbor", 60, 120, 0, 3, "o", "Offer to rake, mow, or weed for an older or busy neighbor, and haul the bags to the curb. Ask first how they like it done.", OUT_DAY],
   ],
 };
 

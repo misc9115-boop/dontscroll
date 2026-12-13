@@ -16,6 +16,7 @@ const rows: Rows = {
     ["pack-day-bag", "Pack a proper day bag", 15, 20, 0, 1, "h", "Water, a snack, a warm layer, a headlamp, a small first-aid kit, and a charged phone. Leave the bag by the door."],
     ["trail-map-skills", "Learn to read a trail map", 15, 20, 0, 1, "hw", "Open a topographic map of a trail near you. Find the steepest part by spotting where the contour lines bunch up."],
     ["hike-log", "Start a hike log", 10, 15, 0, 1, "how", "List every trail you've done with its distance and a one-line note. Add three you want to do next."],
+    ["hiking-stair-training", "Stair training for hikes", 20, 30, 0, 3, "ho", "Walk up and down a long staircase with a lightly loaded daypack for 20 minutes at a steady pace. It builds legs for steep trails."],
   ],
   exploring: [
     ["new-park", "Explore a new park", 30, 90, 0, 2, "o", "Go to a park you've never visited and walk its full loop.", OUT_DAY],
@@ -29,6 +30,8 @@ const rows: Rows = {
     ["park-wishlist", "List parks you haven't visited", 10, 15, 0, 1, "how", "Find ten parks within 30 minutes on a map and rank them. Visit the top one this week."],
     ["public-art-walk", "Find public art", 30, 60, 0, 2, "o", "Look up murals or sculptures near you and walk a route that passes at least three.", OUT_DAY],
     ["bike-explore", "Explore by bike", 45, 90, 0, 3, "o", "Ride a greenway or quiet route you've never taken. Turn back at the halfway time.", with_(OUT_DAY, { gear: ["bike"] })],
+    ["exploring-run-new-streets", "Run streets you've never run", 30, 45, 0, 3, "ho", "Head out the door and run in a direction you never go, taking turns that look interesting. Check your map before heading back.", with_(OUT, { also: ["running"] })],
+    ["exploring-urban-hike", "Urban hike", 90, 180, 0, 3, "o", "Link public stairways, hills, and parks across your city into a 10–15 km route and walk it at a good clip. Bring water.", with_(OUT_DAY, { also: ["walking"] })],
   ],
   "day-trips": [
     ["day-trip-plan", "Plan a day trip", 20, 30, 0, 1, "how", "Pick a town or park within two hours. Write down the route, one place to eat, and one thing to see."],
@@ -41,6 +44,8 @@ const rows: Rows = {
     ["day-trip-farm", "Visit a farm or orchard", 120, 240, 2, 2, "o", "Find a pick-your-own farm that's in season, or a farm stand. Bring cash and a bag.", OUT_DAY],
     ["day-trip-end-of-line", "Ride transit to the end of the line", 90, 240, 1, 1, "o", "Take a bus or train line to its last stop, walk around for an hour, and ride back.", DAY],
     ["day-trip-market", "Go to a market in another town", 120, 240, 1, 2, "o", "Pick a farmers market 30 to 60 minutes away, bring $10 in cash, and buy something your local one doesn't have.", DAY],
+    ["day-trips-bike-trail", "Bike day trip on a rail trail", 240, 480, 1, 3, "o", "Ride a rail trail to a town 20–30 km along it, eat lunch, and ride back. Bring water, snacks, and a spare tube.", with_(OUT_DAY, { gear: ["bike"], also: ["cycling"] })],
+    ["day-trips-summit", "Day trip to climb a big hill", 300, 480, 1, 3, "o", "Go to the tallest hill or mountain within two hours and hike to the top. Start early and set a turnaround time.", with_(OUT_DAY, { also: ["hiking"] })],
   ],
   camping: [
     ["camping-trip-plan", "Plan a camping trip", 20, 30, 0, 1, "how", "Pick a campground, check the dates and fire rules, and write down what you'll eat at each meal."],
@@ -54,6 +59,9 @@ const rows: Rows = {
     ["backyard-camp", "Camp in the backyard", 60, 600, 0, 1, "h", "Pitch the tent, cook something simple outside, and sleep out for one night.", with_(OUT, { gear: ["camping-gear"] })],
     ["overnight-camp", "Go camping for a night", 600, 1440, 3, 3, "o", "Drive to a campground, pitch the tent before dark, and keep food sealed away from animals.", with_(OUT, { gear: ["camping-gear"] })],
     ["campfire-cooking", "Cook a meal over a fire", 60, 90, 2, 2, "o", "At a fire ring or park grill, cook foil packets of potatoes, vegetables, and sausage. Keep a bucket of water nearby.", OUT],
+    ["camping-backpacking-overnight", "Backpacking overnight", 1200, 1440, 1, 3, "o", "Hike 3–8 km to a backcountry site with everything on your back, camp one night, and hike out. Check permit rules first.", with_(OUT, { gear: ["camping-gear"], also: ["hiking"] })],
+    ["camping-loaded-pack-hike", "Loaded pack practice hike", 60, 120, 0, 3, "o", "Pack your camping backpack with your real gear and hike a local trail to test the weight and fit before a trip.", with_(OUT_DAY, { gear: ["camping-gear"], also: ["hiking"] })],
+    ["camping-pitch-practice", "Tent pitching practice", 20, 30, 0, 2, "ho", "In the yard or a park, pitch your tent, stake it out properly, and take it down again. Do it three times, faster each round.", with_(OUT_DAY, { gear: ["camping-gear"] })],
   ],
   gardening: [
     ["gardening", "Tend the garden", 15, 60, 0, 2, "h", "Weed, water, deadhead, or plant something.", with_(OUT_DAY, { gear: ["garden"] })],
@@ -68,6 +76,9 @@ const rows: Rows = {
     ["plant-nursery", "Visit a plant nursery", 30, 60, 2, 1, "o", "Tell the staff how much light you have, and buy one plant they say will do well there.", DAY],
     ["veg-container", "Plant a pot of vegetables", 30, 60, 3, 2, "h", "Buy a big pot, potting mix, and two tomato or pepper starts. Put it where it gets six hours of sun.", DAY],
     ["community-garden-visit", "Visit a community garden", 30, 60, 0, 2, "o", "Ask if they need help or have open plots. Many share extra produce with volunteers.", OUT_DAY],
+    ["gardening-dig-new-bed", "Dig a new garden bed", 60, 120, 0, 3, "h", "Mark out a small bed, slice off the turf, and turn the soil a spade deep, mixing in compost. Lift with your legs and take breaks.", with_(OUT_DAY, { gear: ["garden"] })],
+    ["gardening-yard-cleanup", "Big yard cleanup", 45, 90, 0, 3, "h", "Rake leaves, pull weeds, and haul cuttings to the compost at a steady pace. Switch sides when you rake.", with_(OUT_DAY, { gear: ["garden"] })],
+    ["gardening-community-workday", "Community garden workday", 90, 180, 0, 3, "o", "Sign up for a volunteer workday at a community garden or park. Expect to haul mulch, dig, and weed alongside others.", with_(OUT_DAY, { also: ["community"] })],
   ],
   nature: [
     ["birdwatching", "Birdwatching", 20, 45, 0, 1, "ho", "Sit still for 10 minutes and try to identify three birds.", OUT_DAY],
@@ -81,6 +92,9 @@ const rows: Rows = {
     ["nature-journal", "Start a nature journal", 15, 30, 0, 1, "ho", "Sit outside, sketch one leaf or bird, and write the date, the weather, and what you can hear.", OUT_DAY],
     ["animal-tracks", "Look for animal tracks", 20, 45, 0, 2, "o", "Check mud, sand, or snow near water. Match three sets of tracks to their animals with a field guide.", OUT_DAY],
     ["bird-feeder", "Put up a bird feeder", 15, 20, 2, 1, "h", "Hang a seed feeder within 3 feet of a window so birds don't hit the glass. Note who shows up this week.", OUT_DAY],
+    ["nature-trail-run", "Trail run in the woods", 30, 60, 0, 3, "o", "Run an easy loop on a dirt trail in a park or reserve. Slow down on roots and rocks, and walk the steep parts.", with_(OUT_DAY, { also: ["running"] })],
+    ["nature-restoration-day", "Habitat restoration day", 120, 240, 0, 3, "o", "Join a volunteer day pulling invasive plants or planting trees with a parks or conservation group. They usually provide tools and gloves.", with_(OUT_DAY, { also: ["community"] })],
+    ["nature-tree-spotting-walk", "Tree-spotting brisk walk", 20, 40, 0, 2, "ho", "Walk briskly from your door and name every kind of tree you pass. Use an ID app when you're stuck.", OUT_DAY],
   ],
   sky: [
     ["sunset", "Watch the sunset", 20, 30, 0, 1, "ho", "Find a spot with a view west. Stay until the colors fade.", OUT_DAY],
@@ -95,6 +109,10 @@ const rows: Rows = {
     ["observatory-night", "Go to an observatory open night", 60, 120, 1, 1, "o", "Observatories and astronomy clubs host public nights. Show up and look through a real telescope.", DARK],
     ["planetarium-show", "See a planetarium show", 45, 90, 2, 1, "o", "Find a show at a planetarium or science center this week and book a seat.", NOT_LATE],
     ["dark-sky-trip", "Drive to a dark-sky spot", 120, 240, 2, 1, "o", "Find a dark site on a light-pollution map and check the moon phase. Bring a red light and warm layers.", { ...DARK, gear: ["car"] }],
+    ["sky-sunrise-hike", "Hike up for the sunrise", 60, 120, 0, 3, "o", "Start up a short hill trail you know before dawn, with a headlamp and a friend, so you reach the top as the sun comes up.", with_(OUT, { also: ["hiking"] })],
+    ["sky-sunset-run", "Run to a sunset spot", 20, 45, 0, 3, "ho", "Time a run so you reach a west-facing hill or waterfront as the sun goes down, then jog home slowly.", with_(OUT_DAY, { also: ["running"] })],
+    ["sky-golden-hour-walk", "Golden-hour walk", 20, 40, 0, 2, "ho", "Head out 30 minutes before sunset and walk briskly to the best open view of the western sky. Stay until the colors fade.", OUT_DAY],
+    ["sky-night-walk", "Night walk under the stars", 30, 60, 0, 2, "o", "Walk a familiar park path after dark with a friend and a red light, stopping every 10 minutes to find a constellation.", DARK],
   ],
   water: [
     ["kayak", "Rent a kayak or paddleboard", 90, 180, 3, 3, "o", "Find a rental by a lake or calm river. Wear the life jacket.", OUT_DAY],
@@ -108,6 +126,8 @@ const rows: Rows = {
     ["ferry-ride", "Take a ferry ride", 30, 90, 1, 1, "o", "Ride a local ferry or water taxi across and back. Stand out on the deck.", DAY],
     ["fishing-knot", "Learn a fishing knot", 10, 15, 0, 1, "how", "Learn the improved clinch knot with a shoelace or string. Tie it ten times until it's quick."],
     ["cold-water-safety", "Learn cold-water safety", 10, 15, 0, 1, "how", "Learn the 1-10-1 rule for falling into cold water and how to float on your back until the gasping stops."],
+    ["water-beach-run", "Run on the beach", 20, 40, 0, 3, "o", "Run on the firm sand near the waterline, then walk in the shallows to cool down.", with_(OUT_DAY, { also: ["running"] })],
+    ["water-learn-to-row", "Learn-to-row session", 90, 120, 3, 3, "o", "Many rowing clubs run learn-to-row sessions for adults. You start on a rowing machine, then go out in a stable boat.", OUT_DAY],
   ],
   snow: [
     ["sledding", "Go sledding", 45, 120, 0, 3, "o", "Find a hill with a long, flat runout and no trees or roads at the bottom. Go feet first.", with_(OUT_DAY, WINTER)],

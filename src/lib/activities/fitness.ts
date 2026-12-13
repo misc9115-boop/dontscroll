@@ -29,6 +29,8 @@ const rows: Rows = {
     ["weighted-backpack-walk", "Weighted backpack walk", 30, 45, 0, 3, "o", "Put a few kilos of books wrapped in a towel in a backpack and walk briskly. Keep your back straight and start light.", OUT],
     ["walking-tour", "Join a walking tour", 60, 120, 2, 1, "o", "Book a local history or architecture walking tour. Many cities run weekend tours for under $20.", OUT_DAY],
     ["nordic-walking", "Try Nordic walking", 30, 60, 3, 2, "o", "Buy a pair of walking poles and learn the stride: plant the pole opposite your front foot and push back past your hip.", OUT],
+    ["walking-power-intervals", "Power-walk intervals", 20, 30, 0, 3, "ho", "Walk 2 minutes at the fastest pace you can hold without jogging, arms pumping, then 1 minute easy. Repeat six times.", OUT],
+    ["walking-incline-treadmill", "Incline treadmill walk", 30, 45, 2, 3, "o", "With a gym day pass, set the treadmill to an 8–12% incline at a pace you can keep up. Let go of the rails and swing your arms."],
   ],
   strength: [
     ["dumbbell-session", "Dumbbell strength session", 20, 60, 0, 3, "h", "Goblet squats, rows, presses, deadlifts. 3 sets of 8–12 each.", { gear: ["weights"] }],
@@ -71,6 +73,8 @@ const rows: Rows = {
     ["yoga-pose-alignment", "Learn one pose properly", 10, 15, 0, 1, "h", "Pick downward dog or warrior II, read an alignment guide, and practice it in front of a mirror."],
     ["park-yoga", "Yoga in the park", 20, 45, 0, 2, "o", "Take a mat or towel to a quiet patch of grass and do a 20-minute flow.", OUT_DAY],
     ["hot-yoga-intro", "Try a hot yoga class", 60, 90, 3, 2, "o", "Book an intro class at a heated studio; many have a first-week offer. Bring water and a towel, and rest when you need to."],
+    ["yoga-sun-salutation-b", "Sun salutation B rounds", 15, 20, 0, 3, "h", "Ten rounds of sun salutation B, with chair pose and warrior I, one breath per movement. Pause in downward dog if you need to."],
+    ["yoga-vinyasa-class", "Drop-in power yoga class", 60, 75, 2, 3, "o", "Find a vinyasa or power yoga class marked all levels. Expect to sweat, and rest in child's pose whenever you need it."],
   ],
   pilates: [
     ["mat-pilates", "Mat Pilates", 15, 45, 0, 2, "h", "The hundred, roll-ups, single-leg stretches, and side kicks. Slow and controlled.", { gear: ["yoga-mat"] }],
@@ -84,6 +88,8 @@ const rows: Rows = {
     ["pilates-small-ball", "Pilates with a small ball", 20, 30, 1, 2, "h", "Get a small soft exercise ball and use it for inner-thigh squeezes in bridges, roll-backs, and curl-ups."],
     ["pilates-mat-class", "Drop-in mat Pilates class", 45, 60, 2, 2, "o", "Find a beginner mat class at a community center or gym. Ask the instructor to watch your neck and lower back."],
     ["pilates-reformer-intro", "Intro reformer class", 50, 60, 3, 2, "o", "Book a beginner reformer class at a Pilates studio. Many studios have an intro offer for first-timers."],
+    ["pilates-fast-mat-flow", "Fast-paced Pilates flow", 20, 30, 0, 3, "h", "Do the hundred, teaser, swimming, leg pull front, and plank-to-pike back to back with no rest. Three rounds."],
+    ["pilates-jumpboard-class", "Jumpboard Pilates class", 45, 55, 3, 3, "o", "Book a jumpboard or cardio reformer class. You lie on the carriage and jump against springs: hard work, easy on your joints."],
   ],
   mobility: [
     ["full-stretch", "Full-body stretch", 10, 15, 0, 1, "hw", "Hold each stretch 30 seconds: hamstrings, hips, chest, shoulders, neck."],
@@ -98,6 +104,10 @@ const rows: Rows = {
     ["morning-mobility-flow", "Morning mobility flow", 5, 10, 0, 1, "h", "Cat-cow, a lunge with a twist each side, a deep squat hold, and arm circles. Do it before coffee."],
     ["stretch-class-drop-in", "Drop-in stretch class", 45, 60, 2, 1, "o", "Find a stretch or mobility class at a gym or studio and go. Tell the instructor about any tight or sore spots."],
     ["sports-massage-session", "Book a sports massage", 45, 60, 3, 1, "o", "Book 45–60 minutes with a licensed massage therapist and tell them where you're tight or sore."],
+    ["mobility-dynamic-flow", "Dynamic mobility flow", 10, 15, 0, 2, "h", "Leg swings, walking lunges with a twist, inchworms, and the world's greatest stretch, 8 per side. Keep moving the whole time."],
+    ["mobility-animal-flow", "Animal flow", 15, 20, 0, 3, "h", "Bear crawls, crab reaches, and deep lizard lunges across the room, 40 seconds each with 20 seconds rest. Four rounds."],
+    ["mobility-moving-circuit", "Mobility circuit", 20, 30, 0, 3, "h", "Cossack squats, inchworm to push-up, spider-man lunges, and squat-to-stand, 45 seconds each with no rest between. Three rounds."],
+    ["mobility-walk-and-stretch", "Mobility walk", 30, 45, 0, 2, "o", "Walk briskly to a park, do leg swings, hip circles, and lunges with an overhead reach at a bench, then walk back.", OUT],
   ],
   cycling: [
     ["bike-ride", "Bike ride", 20, 90, 0, 2, "ho", "Ride a loop you haven't done before. Helmet on.", { gear: ["bike"], outdoor: true }],
@@ -111,6 +121,8 @@ const rows: Rows = {
     ["plan-bike-commute", "Plan a bike commute", 15, 20, 0, 1, "hw", "Map a route to work or school on quiet streets and bike lanes. Ride it once on a weekend to test it."],
     ["indoor-cycling-class", "Indoor cycling class", 45, 60, 2, 3, "o", "Book a drop-in spin class at a gym. Arrive early and ask the instructor to help set your seat height."],
     ["rent-bike-trail-ride", "Rent a bike for a trail ride", 60, 180, 3, 2, "o", "Rent a hybrid or e-bike for a few hours and ride a car-free path or park loop.", OUT_DAY],
+    ["cycling-hill-repeats", "Hill repeats on a bike", 30, 45, 0, 3, "o", "Find a hill that takes 1–2 minutes to climb. Ride up hard in a gear you can turn, roll down carefully, and repeat 5–6 times.", with_(OUT_DAY, { gear: ["bike"] })],
+    ["cycling-leg-strength", "Leg strength for cyclists", 15, 20, 0, 2, "h", "Squats, step-ups onto a sturdy step, single-leg bridges, and a 45-second wall sit. Three rounds. Stronger legs make hills easier."],
   ],
   swimming: [
     ["swim-laps", "Swim laps", 30, 60, 1, 3, "o", "At a public pool: alternate one easy length with one faster length.", DAY],
@@ -212,6 +224,8 @@ const rows: Rows = {
     ["public-ice-skating", "Public ice skating", 60, 90, 2, 2, "o", "Go to a public session at an ice rink and rent skates. Stay near the wall at first and keep your knees bent."],
     ["roller-rink-session", "Roller rink session", 60, 120, 2, 2, "o", "Go to a roller rink and rent skates. Many have adult nights or beginner hours."],
     ["learn-to-skate-lesson", "Learn-to-skate lesson", 45, 60, 3, 2, "o", "Sign up for an adult beginner lesson at an ice rink, roller rink, or skate park."],
+    ["skating-interval-laps", "Skate interval laps", 20, 30, 0, 3, "o", "On a smooth loop, skate one lap hard with long, low pushes, then one lap easy. Repeat six times. Helmet and pads on.", with_(OUT_DAY, { gear: ["skates"] })],
+    ["skating-skater-hops", "Skater hops", 10, 15, 0, 3, "h", "Leap side to side from one foot to the other, landing softly and sinking low like a skating stride. Four rounds of 40 seconds."],
   ],
   golf: [
     ["disc-golf-round", "Play a disc golf round", 45, 90, 0, 2, "o", "Find a free public course and play 9 holes. Any frisbee works to start.", OUT_DAY],
@@ -225,6 +239,9 @@ const rows: Rows = {
     ["driving-range-bucket", "Driving range bucket", 30, 60, 2, 2, "o", "Rent a club if you need one, buy a bucket of balls, and hit with a 7-iron. Start with half swings.", DAY],
     ["golf-lesson-beginner", "Beginner golf lesson", 45, 60, 3, 2, "o", "Book a group or 30-minute private lesson at a public course. Ask to work on grip and setup.", DAY],
     ["par-3-course-round", "Play a par-3 course", 60, 120, 3, 2, "o", "Book a tee time at a short par-3 or pitch-and-putt course and rent clubs there.", OUT_DAY],
+    ["golf-fitness-circuit", "Golf fitness circuit", 15, 20, 0, 3, "h", "Squat jumps, lateral lunges, plank shoulder taps, and fast standing trunk turns, 40 seconds each. Four rounds for the legs and core your swing uses."],
+    ["golf-speed-disc-round", "Speed disc golf round", 30, 45, 0, 3, "o", "Play 9 holes on a public disc golf course, jogging between throws. Keep track of both your score and your time.", OUT_DAY],
+    ["golf-walk-nine", "Walk nine holes", 90, 150, 3, 2, "o", "Book a 9-hole tee time and walk it instead of taking a cart, carrying a light bag or pushing a trolley.", OUT_DAY],
   ],
 };
 

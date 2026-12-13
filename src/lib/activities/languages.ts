@@ -1,4 +1,4 @@
-import { NOT_LATE, OUT, type Rows } from "./helpers";
+import { NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
 
 /** Languages activities, grouped by main interest. */
 const rows: Rows = {
@@ -14,6 +14,9 @@ const rows: Rows = {
     ["vocab-paper-flashcards", "Make 20 paper flashcards", 15, 20, 1, 1, "h", "Buy a pack of index cards. Word on the front, a picture or example sentence on the back, no translation."],
     ["vocab-picture-dictionary", "Learn a page of a picture dictionary", 30, 45, 2, 1, "ho", "Buy a used visual dictionary for your target language. Learn one full page, like the kitchen."],
     ["vocab-grocery-words", "Learn words at a grocery store", 30, 45, 2, 2, "o", "Visit a shop that sells food from a country that speaks your language. Learn 10 product names and buy one.", NOT_LATE],
+    ["vocab-pace-drill", "Pace and drill new words", 10, 15, 0, 2, "h", "Walk laps of your home saying each new word, then a sentence with it, out loud. Point to the object whenever it's in the room."],
+    ["vocab-run-count", "Count and name things on a run", 20, 30, 0, 3, "o", "Count your steps or breaths in your target language while you run, then name everything you pass on the cool-down walk.", with_(OUT, { also: ["running"] })],
+    ["vocab-audio-hill-walk", "Hill walk with an audio lesson", 30, 45, 0, 3, "o", "Play an audio-only lesson and walk a hilly route at a hard pace, repeating every word and phrase out loud. At the top, pick five to keep.", with_(OUT, { also: ["walking"] })],
   ],
   speaking: [
     ["lang-shadowing", "Shadowing practice", 10, 15, 0, 2, "h", "Play a short clip of native speech and repeat it right after, matching the rhythm."],
@@ -25,8 +28,10 @@ const rows: Rows = {
     ["speaking-tongue-twisters", "Practice tongue twisters", 5, 10, 0, 2, "h", "Find three tongue twisters in your target language. Say each slowly, then faster."],
     ["speaking-tricky-sounds", "Drill tricky sounds", 10, 15, 0, 1, "h", "Find word pairs that differ by one sound you struggle with. Say them back to back 10 times."],
     ["speaking-one-minute-talk", "Record a one-minute talk", 10, 15, 0, 1, "h", "Talk about your weekend for one minute in your target language. Listen back and note three fixes."],
-    ["speaking-conversation-meetup", "Go to a conversation meetup", 60, 120, 1, 3, "o", "Find a language meetup or conversation café. Buy a drink and talk with at least three people.", NOT_LATE],
+    ["speaking-conversation-meetup", "Go to a conversation meetup", 60, 120, 1, 2, "o", "Find a language meetup or conversation café. Buy a drink and talk with at least three people.", NOT_LATE],
     ["speaking-group-class", "Try a group class", 60, 90, 3, 2, "o", "Book a trial class at a language school. Speak in every exercise, even when you're unsure.", NOT_LATE],
+    ["speaking-conversation-hike", "Hike with a language partner", 60, 120, 0, 3, "o", "Invite a native speaker or fellow learner on a hilly walk and speak only the target language on the way up. Switch languages for the way down.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["speaking-shadow-run", "Shadow a podcast on a run", 20, 40, 0, 3, "ho", "Play a podcast in the language you're learning on an easy run and repeat each sentence out loud right after the speaker, breath permitting.", with_(OUT, { also: ["running"] })],
   ],
   "lang-listening": [
     ["lang-podcast", "Target-language podcast", 15, 45, 0, 1, "how", "Listen to a learner podcast episode. Replay any part you missed."],
@@ -39,6 +44,9 @@ const rows: Rows = {
     ["listening-graded-audiobook", "Listen to a graded audiobook", 30, 60, 2, 1, "how", "Buy a graded audiobook at your level. Listen to one chapter while following the text."],
     ["listening-foreign-film", "See a film in your target language", 120, 150, 2, 1, "o", "Find a cinema or film club showing a film in the language. Try to catch one phrase per scene."],
     ["listening-live-music", "Go to a concert in your target language", 90, 150, 3, 2, "o", "Find a gig or cultural night with music in the language. Read the lyrics of two songs beforehand."],
+    ["lang-listening-graded-audio-run", "Run to target-language audio", 20, 40, 0, 3, "o", "Play a slow graded audiobook or learner podcast on an easy run. Pick one phrase from each section and repeat it under your breath.", with_(OUT, { also: ["running"] })],
+    ["lang-listening-follow-workout", "Follow a workout class in the language", 20, 30, 0, 3, "h", "Play a bodyweight workout video taught in your target language and follow along, matching each move to the spoken instruction without subtitles."],
+    ["lang-listening-song-dance", "Learn a song and its dance", 15, 30, 0, 2, "h", "Pick a popular song in your target language with a well-known dance. Learn the moves from a video and sing the chorus as you dance it."],
   ],
   "lang-reading": [
     ["lang-read", "Read something in your target language", 15, 45, 0, 1, "how", "A children's book, a graded reader, or one short news article."],
@@ -51,6 +59,10 @@ const rows: Rows = {
     ["reading-comic-target-lang", "Read a comic in your target language", 20, 45, 1, 1, "h", "Pick up a used comic in the language. The pictures carry the meaning when the words don't."],
     ["reading-graded-reader", "Start a graded reader", 30, 60, 2, 1, "ho", "Buy a graded reader one level above where you feel comfortable. Read the first chapter without a dictionary."],
     ["reading-foreign-bookshop", "Buy a book at your level", 45, 60, 2, 1, "o", "Browse the foreign-language section of a bookshop. Read the first page of a few and buy the one you understand best."],
+    ["lang-reading-sign-walk", "Read every sign on a walk", 30, 60, 0, 2, "o", "Walk through a neighborhood with shops in your target language and read every sign, menu, and notice you pass. Look up three new words.", with_(OUT_DAY, { also: ["walking"] })],
+    ["lang-reading-written-workout", "Do a workout written in the language", 20, 30, 0, 3, "h", "Find a written bodyweight workout in your target language, read each instruction, and do it without translating first. Check the words you guessed afterwards."],
+    ["lang-reading-trail-guide-hike", "Hike with a trail guide in the language", 60, 120, 0, 3, "o", "Print a route description for a marked hilly trail, written in your target language, and read each direction as you reach that point.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["lang-reading-pacing-aloud", "Read a page aloud while pacing", 10, 15, 0, 2, "h", "Walk around the room reading a page of your graded reader aloud, slowing at hard words. Read it a second time, faster."],
   ],
   "lang-writing": [
     ["lang-journal", "Write 5 sentences in your target language", 10, 30, 0, 1, "how", "Describe your day in five simple sentences."],
@@ -63,6 +75,9 @@ const rows: Rows = {
     ["lang-writing-timed-task", "Do a timed writing task", 30, 45, 0, 2, "hw", "Take a writing prompt from an official exam at your level. Write for 30 minutes, then check it."],
     ["lang-writing-short-story", "Write a short story in your target language", 30, 60, 0, 1, "h", "Write a 300-word story using mostly words you know. Keep a list of what you had to look up."],
     ["lang-writing-tutor-review", "Go over your writing with a tutor", 30, 45, 2, 1, "h", "Write 200 words, then book a short tutor session to go through the corrections together.", NOT_LATE],
+    ["lang-writing-dictated-walk", "Dictate a journal entry on a walk", 20, 30, 0, 2, "o", "Walk briskly and dictate today's journal entry into your phone in your target language. At home, write it out and fix the errors.", with_(OUT, { also: ["walking"] })],
+    ["lang-writing-hike-compose", "Compose sentences on a hike", 60, 120, 0, 3, "o", "Hike a hilly trail while composing sentences out loud, in your target language, about what you see. At the top, write the best five down.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["lang-writing-training-log", "Keep a training log in the language", 30, 45, 0, 3, "ho", "Do a 20-minute hard workout or run, then write a training log entry in your target language: what you did, how it felt, and what you'll change next time."],
   ],
   "sign-language": [
     ["sign-fingerspell-around", "Fingerspell what you see", 5, 10, 0, 1, "how", "Fingerspell five words for things you can see. Then do them again, faster."],
@@ -76,6 +91,8 @@ const rows: Rows = {
     ["sign-dictionary", "Learn a page from a sign dictionary", 20, 45, 2, 1, "h", "Buy a beginner sign dictionary for the language you're learning. Learn one topic page, like family or food."],
     ["sign-community-social", "Go to a signing social", 60, 120, 1, 2, "o", "Look for a Deaf coffee night or signing social that welcomes learners. Buy a drink, watch a lot, and sign what you can.", NOT_LATE],
     ["sign-taster-class", "Book a beginner sign class", 60, 90, 3, 2, "o", "Sign up for a taster session or first class at a community college or Deaf center.", NOT_LATE],
+    ["sign-language-signing-hike", "Hike with signers", 60, 120, 0, 3, "o", "Join a Deaf club walk or invite a signing friend on a hilly walk. Talk only in sign at rest stops and on flat, easy stretches.", with_(OUT_DAY, { also: ["hiking"] })],
+    ["sign-language-deaf-sports", "Join a Deaf sports session", 60, 120, 1, 3, "o", "Look for a Deaf sports club's open session, like football or basketball, that welcomes learners. Play, and pick up the signs used in the game.", with_(NOT_LATE, { also: ["sports"] })],
   ],
   culture: [
     ["culture-prices", "Learn the money and prices", 5, 10, 0, 1, "how", "Look up the currency and what a coffee and a bus ticket cost. Say the prices out loud."],
@@ -89,6 +106,8 @@ const rows: Rows = {
     ["culture-home-dish", "Cook a dish from the culture", 45, 90, 2, 2, "h", "Pick a common home-cooked dish. Buy the ingredients and follow a recipe written in the language.", { also: ["world-food"] }],
     ["culture-festival", "Go to a cultural festival", 60, 180, 2, 2, "o", "Check community listings for a festival, market or holiday event tied to the language. Talk to one stallholder.", NOT_LATE],
     ["culture-restaurant", "Eat at a restaurant from the culture", 60, 90, 3, 1, "o", "Go to a restaurant run by people from a country that speaks your language. Ask the staff to pick a dish for you."],
+    ["culture-folk-dance-video", "Learn a folk dance from the culture", 20, 30, 0, 3, "h", "Follow a video lesson for a traditional dance from a country that speaks your language. Learn the counts in the language and dance it through three times."],
+    ["culture-sport-taster", "Try a sport from the culture", 60, 120, 2, 3, "o", "Go to a taster session at a club for a sport popular in a country that speaks your language. Learn the calls and the scoring in the language.", with_(NOT_LATE, { also: ["sports"] })],
   ],
 };
 

@@ -1,4 +1,4 @@
-import { DAY, type Extras, NOT_LATE, OUT, OUT_DAY, type Rows, with_ } from "./helpers";
+import { DAY, type Extras, NOT_LATE, OUT, OUT_DAY, type Rows, WINTER, with_ } from "./helpers";
 
 const CAR: Extras = { gear: ["car"] };
 const PC: Extras = { gear: ["computer"] };
@@ -18,6 +18,10 @@ const rows: Rows = {
     ["debt-payoff-plan", "Make a debt payoff plan", 20, 30, 0, 1, "h", "List every debt with its interest rate. Pay the minimum on all, and put anything extra toward the highest rate."],
     ["finance-book-start", "Start a personal-finance book", 45, 60, 2, 1, "h", "Buy a beginner personal-finance book and read the first two chapters. Note one thing to act on this month."],
     ["fee-only-planner", "Book a session with a fee-only planner", 60, 90, 3, 1, "how", "Find a fee-only financial planner who charges by the hour, and bring your three biggest money questions.", NOT_LATE],
+    ["money-yard-sale", "Hold a yard sale", 180, 300, 0, 3, "h", "Haul unused things out to the driveway, price everything, and sell for a morning. Carry what's left straight to a donation drop-off, with a second person on heavy pieces.", OUT_DAY],
+    ["money-bike-errands", "Bike your errands instead of driving", 45, 90, 0, 3, "o", "Ride to the bank, post office, or store with a backpack, and add up what the trip would have cost in gas and parking.", with_(OUT_DAY, { gear: ["bike"] })],
+    ["money-sell-sweep", "Sweep the house for things to sell", 30, 60, 0, 2, "h", "Go room to room and pull out anything worth selling. Photograph each piece in good light and stack it by the door, ready to list."],
+    ["money-thrift-walk", "Walk a thrift-shop loop", 60, 120, 1, 2, "o", "Before buying something new, walk a loop of two or three secondhand shops and look for it there first. Note what you saved.", DAY],
   ],
   investing: [
     ["compound-interest-calc", "See compound interest in action", 10, 15, 0, 1, "how", "In a free compound interest calculator, try $100 a month at 6% for 10, 20, and 30 years. Compare the totals."],
@@ -30,6 +34,10 @@ const rows: Rows = {
     ["risk-tolerance", "Think through your risk tolerance", 15, 20, 0, 1, "h", "Write down when you'll need the money and how you'd react if it dropped 30% in a year. Both shape how much risk fits you."],
     ["investing-book", "Read a beginner investing book", 45, 90, 2, 1, "h", "Get a well-reviewed beginner book on index investing and read the first three chapters."],
     ["investing-class", "Take an intro investing class", 60, 120, 3, 1, "ho", "Sign up for a beginner class at a community college or adult-education program. Be wary of anyone selling picks or systems.", NOT_LATE],
+    ["investing-sweat-equity", "Do a paid job yourself and invest the savings", 60, 180, 0, 3, "h", "Pick a job you'd usually pay for, like mowing, painting, or a deep clean. Do it yourself today and move the money you saved into your investment account."],
+    ["investing-clear-out-to-invest", "Clear out and sell to invest", 120, 240, 0, 3, "ho", "Empty a closet, garage, or storage unit, carry what's worth selling to a resale shop or buyer, and put the proceeds straight into your investment account.", DAY],
+    ["investing-walk-with-mentor", "Walk and talk investing", 45, 90, 0, 2, "o", "Ask a friend who invests sensibly to join you for a long walk. Bring three questions about how they started and what they'd do differently.", with_(OUT_DAY, NOT_LATE)],
+    ["investing-podcast-walk", "Walk and learn about investing", 30, 60, 0, 2, "o", "Listen to a beginner investing podcast episode on a brisk walk. When you get home, write down one idea and whether it fits your plan.", OUT],
   ],
   organizing: [
     ["tidy-drawer", "Tidy one drawer or shelf", 10, 15, 0, 1, "h", "Empty it completely, toss what you don't need, put the rest back neatly."],
@@ -44,6 +52,8 @@ const rows: Rows = {
     ["closet-edit", "Edit your closet", 30, 60, 0, 2, "h", "Pull out everything you haven't worn in a year. Keep only what you'd buy again today."],
     ["drawer-dividers", "Set up drawer dividers", 30, 45, 2, 1, "h", "Measure your messiest drawer, buy cheap dividers or small boxes, and give each thing its own spot."],
     ["storage-bins", "Sort a closet into labeled bins", 45, 90, 3, 2, "h", "Buy a few clear bins for a closet or garage. Group like with like, and label every bin."],
+    ["organizing-garage-overhaul", "Clear out the garage", 180, 300, 0, 3, "h", "Pull everything out onto the driveway, sort it into keep, sell, donate, and trash, sweep the floor, and carry the keepers back by category. Lift with your legs.", DAY],
+    ["organizing-rearrange-room", "Rearrange a room", 60, 120, 0, 3, "h", "Clear the surfaces, move the furniture into a new layout, and vacuum where it stood. Slide heavy pieces on towels and get a second person for anything big."],
   ],
   cleaning: [
     ["deep-clean", "Deep-clean one area", 20, 60, 0, 2, "h", "Pick one spot, like the oven, the grout, or under the bed, and make it spotless."],
@@ -57,6 +67,8 @@ const rows: Rows = {
     ["bathroom-scrub", "Scrub the bathroom", 30, 45, 0, 2, "h", "Spray the shower and sink and let it sit 5 minutes. Scrub from top to bottom and do the floor last."],
     ["cleaning-caddy", "Restock your cleaning kit", 20, 30, 2, 1, "o", "Buy microfiber cloths, an all-purpose spray, a scrub brush, and a squeegee. Keep them together in one caddy."],
     ["carpet-cleaner-rental", "Rent a carpet cleaner", 90, 180, 3, 3, "h", "Rent a machine from a hardware or grocery store. Vacuum first, then do the paths people walk most."],
+    ["cleaning-whole-home-sprint", "Whole-home speed-clean sprint", 30, 30, 0, 3, "h", "Set a 30-minute timer and go room to room at full tilt: pick up, wipe, vacuum, mop. Move fast enough to get out of breath."],
+    ["cleaning-mattress-flip", "Flip the mattress and clean under the bed", 30, 45, 0, 3, "h", "Strip the bed, flip or rotate the mattress with a second person, pull the frame out, and vacuum and mop underneath. Wash the bedding while you're at it."],
   ],
   diy: [
     ["fix-something", "Fix one broken thing", 20, 90, 0, 2, "h", "That squeaky door, loose handle, or broken zipper. Look up a guide and fix it."],
@@ -71,6 +83,8 @@ const rows: Rows = {
     ["recaulk-tub", "Recaulk the tub or sink", 45, 90, 2, 2, "h", "Cut out the old caulk, clean and dry the joint, then run a steady bead and smooth it with a wet finger."],
     ["basic-tool-kit", "Build a basic tool kit", 30, 45, 3, 1, "o", "Buy a hammer, a multi-bit screwdriver, pliers, a tape measure, and a utility knife. That covers most small jobs.", NOT_LATE],
     ["repair-workshop", "Take a hands-on repair workshop", 60, 120, 3, 2, "o", "Hardware stores, makerspaces, and repair cafés run beginner sessions. Bring a broken item if they allow it.", NOT_LATE],
+    ["diy-paint-room", "Paint a room", 240, 480, 3, 3, "h", "Move the furniture to the middle and cover it, tape the trim, cut in the edges, and roll two coats from top to bottom. Use a sturdy step stool, not a chair."],
+    ["diy-hand-sand-refinish", "Hand-sand and refinish furniture", 120, 240, 2, 3, "h", "Sand a table or dresser by hand outside, working from coarse to fine grit, then wipe it clean and brush on a finish. Wear a dust mask.", OUT_DAY],
   ],
   car: [
     ["used-car-checklist", "Learn what to check on a used car", 15, 20, 0, 1, "how", "Read a used-car inspection checklist and save it for the next time you buy, or help someone else buy."],
@@ -85,6 +99,9 @@ const rows: Rows = {
     ["car-emergency-kit", "Put a kit in your trunk", 20, 30, 2, 1, "h", "Jumper cables, a flashlight, a blanket, water, and a small first-aid kit in one bin in the trunk.", CAR],
     ["car-headlight-restore", "Restore foggy headlights", 30, 45, 2, 2, "h", "Use a headlight restoration kit to sand, polish, and seal. Tape off the paint around the lens first.", with_(DAY, CAR)],
     ["car-interior-detail", "Detail the inside of the car", 45, 90, 3, 2, "h", "Get interior cleaner and microfiber cloths. Vacuum, wipe every surface, and clean the inside of the glass.", CAR],
+    ["car-hand-wash-wax", "Hand-wash and wax the car", 90, 150, 2, 3, "h", "Wash it from the top down with two buckets and dry it. Then wax one panel at a time in small circles and buff it off. Work out of direct sun.", with_(OUT_DAY, CAR)],
+    ["car-snow-dig-out", "Dig out and clear the car", 20, 40, 0, 3, "h", "Brush the snow off the roof, hood, and lights, scrape every window, and shovel around the wheels. Push the snow rather than lifting heavy loads.", with_(WINTER, CAR)],
+    ["car-garage-clean-out", "Clear out the garage or carport", 45, 90, 0, 2, "h", "Sweep out the space, scrub oil drips with cat litter and a stiff brush, and put the jumper cables, fluids, and scraper on one shelf near the car."],
   ],
   career: [
     ["update-resume", "Update your résumé", 30, 60, 0, 1, "hw", "Add your recent wins while you still remember the details."],
@@ -97,6 +114,10 @@ const rows: Rows = {
     ["interview-answer-practice", "Practice an interview answer", 15, 20, 0, 1, "hw", "Answer 'Tell me about a time you solved a hard problem' out loud in under two minutes. Record it and listen back."],
     ["career-workshop", "Go to a career workshop or talk", 60, 120, 2, 2, "o", "Find one through a professional group or the library, and introduce yourself to one person there.", NOT_LATE],
     ["professional-headshot", "Get a professional headshot", 30, 60, 3, 1, "o", "Book a short session with a local photographer, or a mini-session at a career fair. Wear a plain top.", DAY],
+    ["career-work-sports-team", "Join a work or industry sports team", 60, 90, 1, 3, "o", "Join your workplace's or a professional group's run club, softball team, or charity race team, and show up for one session.", NOT_LATE],
+    ["career-colleague-hike", "Organize a hike with people in your field", 120, 240, 0, 3, "o", "Invite a few colleagues or members of a professional group on a weekend hike. Conversations go further on a trail than at a mixer.", OUT_DAY],
+    ["career-fair-circuit", "Work a career fair", 90, 180, 0, 2, "o", "Walk the whole floor, talk to at least ten booths, and ask each what a good first year in the role looks like. Bring copies of your résumé.", DAY],
+    ["career-workspace-rebuild", "Rebuild your workspace", 45, 90, 0, 2, "h", "Move your desk to the best light, carry out everything that doesn't belong, set the screen at eye level, and tidy the cables so it's ready for focused work."],
   ],
   "public-speaking": [
     ["one-minute-talk", "Give a one-minute talk to your phone", 5, 10, 0, 1, "hw", "Pick any topic and record one minute without stopping. On playback, count your filler words."],
@@ -110,6 +131,8 @@ const rows: Rows = {
     ["storytelling-night", "Go to a storytelling night", 60, 120, 2, 1, "o", "Watch how good tellers open and pause. Next time, sign up to tell a five-minute story.", NOT_LATE],
     ["improv-drop-in", "Take a drop-in improv class", 90, 120, 3, 3, "o", "Improv trains you to think on your feet. Book one beginner drop-in and say yes to every exercise.", NOT_LATE],
     ["speaking-workshop", "Take a public speaking workshop", 90, 180, 3, 2, "o", "Community colleges and libraries run short workshops. Pick one where you speak, not just listen.", NOT_LATE],
+    ["public-speaking-acting-class", "Take a beginner acting class", 90, 120, 3, 3, "o", "Acting classes drill voice, posture, and moving with purpose on stage. Book one drop-in and do every warm-up full out.", NOT_LATE],
+    ["public-speaking-full-voice-rehearsal", "Full-voice rehearsal", 20, 40, 0, 2, "h", "Stand at one end of your biggest room, deliver your talk loud enough to reach the far wall, and move and gesture as you would on stage. Run it twice.", NOT_LATE],
   ],
   "tech-skills": [
     ["shortcuts", "Learn 5 keyboard shortcuts", 10, 10, 0, 1, "hw", "Learn five shortcuts for an app you use daily and use each three times."],
@@ -123,6 +146,10 @@ const rows: Rows = {
     ["file-backup", "Back up your files", 20, 45, 0, 1, "h", "Copy your photos and documents to a cloud folder or external drive, and set the backup to repeat on its own.", PC],
     ["backup-drive", "Get a drive for backups", 30, 45, 3, 1, "h", "Buy an external drive at least twice the size of what you store, and run a full backup tonight.", PC],
     ["computer-skills-course", "Take a short computer-skills course", 45, 90, 2, 1, "hw", "Pay for a short course on spreadsheets or another program you use, and finish the first module today.", PC],
+    ["tech-skills-wifi-dead-zones", "Map your Wi-Fi dead zones", 20, 40, 0, 2, "h", "Walk every room running a speed test on your phone and note the weak spots. Move the router higher and more central, then walk the rooms again."],
+    ["tech-skills-e-waste-run", "Wipe and recycle old devices", 45, 90, 0, 2, "o", "Back up and factory-reset old phones and laptops, then carry them and their tangled cables to an electronics recycling drop-off.", DAY],
+    ["tech-skills-geocaching-hike", "Geocache along a trail", 90, 180, 0, 3, "o", "Install a free geocaching app, pick a trail with five or more caches, and navigate to each one by its coordinates. Log every find.", OUT_DAY],
+    ["tech-skills-gps-route-ride", "Plan a route in a map app and ride it", 60, 120, 0, 3, "o", "Draw a 10–20 mile loop in a free mapping app, load it on your phone, and ride it following the turn-by-turn directions.", with_(OUT_DAY, { gear: ["bike"] })],
   ],
   planning: [
     ["plan-week", "Plan your week", 15, 20, 0, 1, "how", "List your top three priorities for the week and block time for them."],
@@ -137,6 +164,10 @@ const rows: Rows = {
     ["twelve-month-goals", "Write three goals for the next 12 months", 20, 30, 0, 1, "h", "One for health, one for work or money, one for fun. Make each one measurable and give it a date."],
     ["paper-planner-setup", "Set up a paper planner", 30, 45, 2, 1, "ho", "Buy a simple weekly planner and fill in the next month: fixed commitments first, then your priorities."],
     ["cafe-planning-session", "Plan the next three months at a café", 60, 90, 1, 1, "o", "Take a notebook somewhere new, buy a drink, and map out the next three months away from your usual desk.", NOT_LATE],
+    ["planning-avoided-chore-blitz", "Knock out the physical job you've been avoiding", 45, 120, 0, 3, "h", "Pick the hardest physical job on your list, like clearing the shed or hauling boxes to the curb, and finish it today in one go. Cross it off in ink."],
+    ["planning-power-hour", "Power hour", 60, 60, 0, 3, "h", "List ten quick physical chores, set a 60-minute timer, and knock them out one after another without sitting down."],
+    ["planning-walking-plan", "Plan your week on a walk", 30, 45, 0, 2, "o", "Take a brisk walk and talk through the week's priorities into voice memos. Write the top three down when you get back.", OUT],
+    ["planning-errand-loop-on-foot", "Do your errands in one walking loop", 60, 120, 0, 2, "o", "Map this week's errands into one loop and do them all on foot with a backpack, in the order that avoids backtracking.", DAY],
   ],
   safety: [
     ["first-aid", "Learn a first-aid skill", 15, 20, 0, 1, "how", "Learn how to treat a burn or a sprain, or how CPR works."],
@@ -151,6 +182,10 @@ const rows: Rows = {
     ["medicine-cabinet-check", "Clear out old medicines", 10, 15, 0, 1, "h", "Check expiry dates, set aside expired medicine for a pharmacy take-back, and note what to restock."],
     ["first-aid-kit-stock", "Stock a first-aid kit", 20, 30, 2, 1, "o", "Buy bandages, gauze, tape, antiseptic wipes, pain relievers, and tweezers. Keep the kit where everyone can find it."],
     ["cpr-class", "Take an in-person CPR class", 120, 240, 3, 2, "o", "Book a certified CPR and first-aid class through a recognized provider. Hands-on practice sticks better than video.", NOT_LATE],
+    ["safety-cpr-compression-drill", "Practice CPR compressions", 10, 15, 0, 3, "h", "Kneel by a firm couch cushion and push hard and fast, 100–120 times a minute, for two minutes at a time. Never practice on a person."],
+    ["safety-self-defense-class", "Take a self-defense class", 90, 120, 3, 3, "o", "Book a beginner self-defense class with a certified instructor. Expect to practice strikes, breaking free, and getting away.", NOT_LATE],
+    ["safety-home-fire-drill", "Run a home fire drill", 15, 20, 0, 2, "h", "Press the smoke alarm test button, then have everyone get out by the planned routes, staying low, and meet at the outside spot. Time it and try to beat it.", NOT_LATE],
+    ["safety-evacuation-route-walk", "Walk your evacuation route", 45, 90, 0, 2, "o", "Look up your area's evacuation route or nearest shelter, then walk the first stretch with your emergency bag on your back to test its weight.", OUT_DAY],
   ],
 };
 
