@@ -10,6 +10,7 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: "mindfulness", name: "Mindfulness" },
   { id: "music", name: "Music" },
   { id: "learning", name: "Learning" },
+  { id: "games", name: "Games & Puzzles" },
   { id: "reading", name: "Reading" },
   { id: "writing", name: "Writing" },
   { id: "creativity", name: "Art & Craft" },
@@ -43,6 +44,7 @@ const INTEREST_NAMES: Record<CategoryId, [InterestId, string][]> = {
     ["climbing", "Climbing"],
     ["hiit", "Cardio & HIIT"],
     ["dance", "Dance"],
+    ["sports", "Ball sports"],
   ],
   mindfulness: [
     ["meditation", "Meditation"],
@@ -53,10 +55,11 @@ const INTEREST_NAMES: Record<CategoryId, [InterestId, string][]> = {
     ["relaxation", "Relaxation"],
   ],
   music: [
-    ["guitar", "Guitar"],
+    ["guitar", "Guitar & ukulele"],
     ["piano", "Piano"],
     ["singing", "Singing"],
     ["music-theory", "Theory & ear training"],
+    ["drums", "Drums & rhythm"],
     ["songwriting", "Songwriting"],
     ["listening", "Listening & discovery"],
   ],
@@ -64,9 +67,15 @@ const INTEREST_NAMES: Record<CategoryId, [InterestId, string][]> = {
     ["coding", "Coding"],
     ["science", "Science & math"],
     ["history", "History & culture"],
-    ["chess", "Chess"],
     ["memory", "Study skills & memory"],
     ["courses", "Courses & talks"],
+  ],
+  games: [
+    ["chess", "Chess"],
+    ["games", "Board games"],
+    ["card-games", "Card games"],
+    ["puzzles", "Puzzles & brain teasers"],
+    ["video-games", "Video games"],
   ],
   reading: [
     ["fiction", "Fiction"],
@@ -113,7 +122,6 @@ const INTEREST_NAMES: Record<CategoryId, [InterestId, string][]> = {
     ["family", "Family"],
     ["community", "Community & volunteering"],
     ["new-people", "Meeting new people"],
-    ["games", "Games & hosting"],
     ["kindness", "Small kindnesses"],
   ],
   languages: [
@@ -146,19 +154,71 @@ export const interestsIn = (category: CategoryId) => INTERESTS.filter((i) => i.c
 export interface GearInfo {
   id: GearId;
   name: string;
+  group: string;
 }
 
-export const GEAR: GearInfo[] = [
-  { id: "guitar", name: "Guitar" },
-  { id: "keyboard", name: "Piano / keyboard" },
-  { id: "weights", name: "Dumbbells / weights" },
-  { id: "resistance-bands", name: "Resistance bands" },
-  { id: "pull-up-bar", name: "Pull-up bar" },
-  { id: "jump-rope", name: "Jump rope" },
-  { id: "bike", name: "Bike" },
-  { id: "paints", name: "Paints" },
-  { id: "yarn", name: "Yarn & needles / hook" },
+const GEAR_GROUPS: [string, [GearId, string][]][] = [
+  [
+    "Fitness",
+    [
+      ["weights", "Dumbbells / weights"],
+      ["kettlebell", "Kettlebell"],
+      ["resistance-bands", "Resistance bands"],
+      ["pull-up-bar", "Pull-up bar"],
+      ["jump-rope", "Jump rope"],
+      ["yoga-mat", "Yoga mat"],
+      ["foam-roller", "Foam roller"],
+      ["bike", "Bike"],
+      ["ball", "Ball (soccer, basketball…)"],
+    ],
+  ],
+  [
+    "Music",
+    [
+      ["guitar", "Guitar"],
+      ["ukulele", "Ukulele"],
+      ["keyboard", "Piano / keyboard"],
+      ["drum-pad", "Drum pad / sticks"],
+    ],
+  ],
+  [
+    "Art & craft",
+    [
+      ["paints", "Paints"],
+      ["yarn", "Yarn & needles / hook"],
+      ["sewing-kit", "Sewing kit"],
+      ["camera", "Camera"],
+    ],
+  ],
+  [
+    "Games",
+    [
+      ["cards", "Deck of cards"],
+      ["chess-set", "Chess set"],
+      ["board-games", "Board games"],
+      ["jigsaw", "Jigsaw puzzle"],
+    ],
+  ],
+  [
+    "Home & outdoors",
+    [
+      ["computer", "Computer"],
+      ["oven", "Oven"],
+      ["blender", "Blender"],
+      ["garden", "Garden / plants"],
+      ["binoculars", "Binoculars"],
+      ["fishing-rod", "Fishing rod"],
+    ],
+  ],
 ];
+
+export const GEAR: GearInfo[] = GEAR_GROUPS.flatMap(([group, items]) =>
+  items.map(([id, name]) => ({ id, name, group })),
+);
+
+export const GEAR_GROUP_NAMES = GEAR_GROUPS.map(([g]) => g);
+
+export const GEAR_BY_ID = Object.fromEntries(GEAR.map((g) => [g.id, g])) as Record<GearId, GearInfo>;
 
 export const TIME_OPTIONS = [
   { value: 5, label: "5 min" },

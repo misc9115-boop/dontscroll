@@ -5,6 +5,7 @@ import { ACTIVITIES, ACTIVITY_BY_ID } from "@/lib/activities";
 import {
   BUDGET_OPTIONS,
   CATEGORY_BY_ID,
+  GEAR,
   COST_LABEL,
   ENERGY_LABEL,
   ENERGY_OPTIONS,
@@ -15,13 +16,32 @@ import {
 } from "@/lib/catalog";
 import { applySkip, emptySession, fits, pickActivity, timeOfDay, type Pick as Suggestion, type SessionState } from "@/lib/picker";
 import type { DataStore } from "@/lib/store/types";
-import type { Activity, CheckIn, Completion, Profile, SkipReason, SuggestionEvent, Weather } from "@/lib/types";
+import type { Activity, CheckIn, Completion, GearId, Profile, SkipReason, SuggestionEvent, Weather } from "@/lib/types";
 import { timeRange } from "@/lib/format";
 import { describeWeather, formatTemp, getWeather } from "@/lib/weather";
+import { Chip } from "./ProfileFields";
 import { Button, Segmented, Sheet, cx } from "./ui";
 
 const CHECKIN_KEY = "ds.checkin";
 const ACTIVE_KEY = "ds.active";
+/** Suggestions shown in the last day, so reopening the app doesn't repeat them. */
+const SHOWN_KEY = "ds.shown";
+const SHOWN_TTL = 24 * 60 * 60 * 1000;
+
+interface ShownEntry {
+  id: string;
+  at: number;
+}
+
+function recentShown(): ShownEntry[] {
+  const cutoff = Date.now() - SHOWN_TTL;
+  return loadJSON<ShownEntry[]>(SHOWN_KEY, []).filter((e) => e && typeof e.id === "string" && e.at > cutoff);
+}
+
+function rememberShown(id: string) {
+  const list = [...recentShown().filter((e) => e.id !== id), { id, at: Date.now() }].slice(-40);
+  localStorage.setItem(SHOWN_KEY, JSON.stringify(list));
+}
 const DEFAULT_CHECKIN: CheckIn = { minutes: 15, budget: 0, energy: 2, place: "home" };
 
 interface ActiveState {
@@ -38,6 +58,70 @@ function loadJSON<T>(key: string, fallback: T): T {
   }
 }
 
+/** Collapsible "what do you have with you" list on the check-in. */
+function GearWithYou({
+  owned,
+  away,
+  onChange,
+  onEdit,
+}: {
+  owned: GearId[];
+  away: GearId[];
+  onChange: (away: GearId[]) => void;
+  onEdit: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const items = GEAR.filter((g) => owned.includes(g.id));
+  const withMe = items.filter((g) => !away.includes(g.id));
+  const summary =
+    items.length === 0
+      ? "None added"
+      : withMe.length === items.length
+        ? `All ${items.length}`
+        : withMe.length === 0
+          ? "None right now"
+          : `${withMe.length} of ${items.length}`;
+  const toggle = (id: GearId) => onChange(away.includes(id) ? away.filter((g) => g !== id) : [...away, id]);
+
+  return (
+    <div className="rounded-[3px] border border-line-strong">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-2 lg:py-2.5"
+      >
+        <span className="label">Gear with you</span>
+        <span className="ml-auto truncate text-[15px] text-muted">{summary}</span>
+        <span aria-hidden className="font-mono text-muted">
+          {open ? "−" : "+"}
+        </span>
+      </button>
+      {open && (
+        <div className="animate-enter border-t border-line px-3 pt-3 pb-3">
+          {items.length > 0 ? (
+            <>
+              <p className="mb-2.5 text-sm text-muted">Turn off anything you don&apos;t have right now.</p>
+              <div className="flex flex-wrap gap-1.5">
+                {items.map((g) => (
+                  <Chip key={g.id} small on={!away.includes(g.id)} onClick={() => toggle(g.id)}>
+                    {g.name}
+                  </Chip>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-muted">You haven&apos;t added any gear yet.</p>
+          )}
+          <button type="button" onClick={onEdit} className="label mt-3 underline decoration-line-strong underline-offset-4 hover:text-ink">
+            {items.length > 0 ? "Edit what you own" : "Add gear"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** "Music / Guitar", using the first of the activity's interests the user picked. */
 function kicker(activity: Activity, profile: Profile) {
   const id = activity.interests.find((i) => profile.interests.some((p) => p.id === i)) ?? activity.interests[0];
@@ -52,6 +136,7 @@ export default function NowScreen({
   onProfileChange,
   onEvent,
   onCompletion,
+  onEditGear,
 }: {
   store: DataStore;
   profile: Profile;
@@ -60,6 +145,7 @@ export default function NowScreen({
   onProfileChange: (p: Profile) => Promise<void>;
   onEvent: (e: SuggestionEvent) => void;
   onCompletion: (c: Completion) => void;
+  onEditGear: () => void;
 }) {
   const [checkIn, setCheckIn] = useState<CheckIn>(DEFAULT_CHECKIN);
   const [now, setNow] = useState(() => new Date());
@@ -121,17 +207,19 @@ export default function NowScreen({
   const decide = (ci: CheckIn, s: SessionState, p: Profile = profile) => {
     const current = new Date();
     setNow(current);
-    setPick(
-      pickActivity({
-        activities: ACTIVITIES,
-        profile: p,
-        checkIn: ci,
-        conditions: { now: current, weather },
-        completions,
-        events,
-        session: s,
-      }),
-    );
+    const shown = [...new Set([...(s.shown ?? []), ...recentShown().map((e) => e.id)])];
+    const next = pickActivity({
+      activities: ACTIVITIES,
+      profile: p,
+      checkIn: ci,
+      conditions: { now: current, weather },
+      completions,
+      events,
+      session: { ...s, shown },
+    });
+    if (next) rememberShown(next.activity.id);
+    setSession({ ...s, shown: next ? [...shown, next.activity.id] : shown });
+    setPick(next);
     setPhase("suggest");
   };
 
@@ -140,10 +228,8 @@ export default function NowScreen({
       setActive(null);
       localStorage.removeItem(ACTIVE_KEY);
     }
-    const s = emptySession();
-    setSession(s);
     setNote(null);
-    decide(checkIn, s);
+    decide(checkIn, emptySession());
   };
 
   const logEvent = async (activity: Activity, outcome: SuggestionEvent["outcome"], skipReason: SkipReason | null) => {
@@ -172,7 +258,6 @@ export default function NowScreen({
     }
     void logEvent(pick.activity, "skipped", reason);
     updateCheckIn(r.checkIn);
-    setSession(r.session);
     setNote(r.note);
     decide(r.checkIn, r.session, nextProfile);
   };
@@ -237,6 +322,12 @@ export default function NowScreen({
           <Segmented label="Budget" options={BUDGET_OPTIONS} value={checkIn.budget} onChange={(budget) => updateCheckIn({ budget })} />
           <Segmented label="Energy" options={ENERGY_OPTIONS} value={checkIn.energy} onChange={(energy) => updateCheckIn({ energy })} />
           <Segmented label="Where" options={PLACE_OPTIONS} value={checkIn.place} onChange={(place) => updateCheckIn({ place })} />
+          <GearWithYou
+            owned={profile.gear}
+            away={checkIn.away ?? []}
+            onChange={(away) => updateCheckIn({ away })}
+            onEdit={onEditGear}
+          />
         </div>
 
         <div className="flex-1 lg:hidden" />

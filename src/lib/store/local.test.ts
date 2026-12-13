@@ -17,7 +17,7 @@ globalThis.localStorage = {
 beforeEach(() => mem.clear());
 
 async function seed() {
-  await localStore.saveProfile({ interests: [{ id: "guitar", kind: "goal" }], gear: ["guitar"], blocked: [] });
+  await localStore.saveProfile({ interests: [{ id: "guitar", kind: "goal" }], gear: ["guitar"], blocked: [], gearVersion: 2 });
   await localStore.addCompletion({ activityId: "guitar-chords", category: "music", minutes: 15, note: "G to C" });
   await localStore.addEvent({
     activityId: "guitar-chords",
@@ -74,7 +74,7 @@ describe("migration from category profiles", () => {
     expect(p.interests).toContainEqual({ id: "piano", kind: "goal" });
     expect(p.interests).toContainEqual({ id: "fiction", kind: "hobby" });
     expect(p.interests.some((i) => i.id === "running")).toBe(false);
-    expect(p.gear).toEqual(["guitar"]);
+    expect(p.gear).toEqual(["guitar", "computer", "oven"]);
     expect(p.blocked).toEqual(["haiku"]);
   });
 

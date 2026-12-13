@@ -1,10 +1,13 @@
 import { INTEREST_BY_ID } from "./catalog";
 import type {
   Activity,
+  CategoryId,
   CheckIn,
   Completion,
   Conditions,
   EnergyLevel,
+  GearId,
+  InterestChoice,
   InterestId,
   Profile,
   SkipReason,
@@ -20,9 +23,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface SessionState {
   excluded: string[];
   interestPenalty: Record<InterestId, number>;
+  /** Suggestions already shown (not skipped), so re-picking moves on. */
+  shown?: string[];
 }
 
-export const emptySession = (): SessionState => ({ excluded: [], interestPenalty: {} });
+export const emptySession = (): SessionState => ({ excluded: [], interestPenalty: {}, shown: [] });
 
 export interface PickInput {
   activities: Activity[];
@@ -73,6 +78,12 @@ export function availableMinutes(minutes: TimeOption): number {
 
 // ---------- filtering ----------
 
+/** Gear the user owns and has with them right now. */
+export function gearAtHand(profile: Profile, checkIn: CheckIn): GearId[] {
+  const away = checkIn.away ?? [];
+  return profile.gear.filter((g) => !away.includes(g));
+}
+
 export function fits(activity: Activity, input: Omit<PickInput, "activities">): boolean {
   const { profile, checkIn, conditions, session } = input;
 
@@ -84,7 +95,10 @@ export function fits(activity: Activity, input: Omit<PickInput, "activities">): 
   if (activity.cost > checkIn.budget) return false;
   if (activity.energy > checkIn.energy) return false;
   if (!activity.places.includes(checkIn.place)) return false;
-  if (activity.gear && !activity.gear.every((g) => profile.gear.includes(g))) return false;
+  if (activity.gear) {
+    const have = gearAtHand(profile, checkIn);
+    if (!activity.gear.every((g) => have.includes(g))) return false;
+  }
 
   if (activity.outdoor && conditions.weather && isBadWeather(conditions.weather)) return false;
   const dark = isDark(conditions);
@@ -96,6 +110,14 @@ export function fits(activity: Activity, input: Omit<PickInput, "activities">): 
 }
 
 // ---------- scoring ----------
+//
+// Picking happens in three steps so that no single area takes over just
+// because it has more activities:
+//   1. choose a category (Fitness, Reading, Games…),
+//   2. choose one of your interests inside it,
+//   3. choose the best activity for that interest right now.
+// Steps 1 and 2 are weighted random draws: neglected areas and goals are more
+// likely, and anything shown recently is less likely.
 
 interface Stats {
   /** Days since the last completion that counted toward each interest. */
@@ -104,6 +126,8 @@ interface Stats {
   weekAverage: number;
   lastDoneActivity: Record<string, number>;
   recentSkips: Record<string, number>;
+  /** Activities shown, skipped or started in the last day. */
+  recentlyShown: Set<string>;
 }
 
 function buildStats(input: PickInput): Stats {
@@ -130,37 +154,90 @@ function buildStats(input: PickInput): Stats {
     selected.reduce((sum, id) => sum + (weekCount[id] ?? 0), 0) / Math.max(selected.length, 1);
 
   const recentSkips: Record<string, number> = {};
+  const recentlyShown = new Set<string>([...input.session.excluded, ...(input.session.shown ?? [])]);
   for (const e of input.events) {
+    const age = now - new Date(e.createdAt).getTime();
+    if (age <= DAY_MS) recentlyShown.add(e.activityId);
     if (e.outcome !== "skipped" || e.skipReason === "never") continue;
-    if (now - new Date(e.createdAt).getTime() > 7 * DAY_MS) continue;
+    if (age > 7 * DAY_MS) continue;
     recentSkips[e.activityId] = (recentSkips[e.activityId] ?? 0) + 1;
   }
 
-  return { daysSince, weekCount, weekAverage, lastDoneActivity, recentSkips };
+  return { daysSince, weekCount, weekAverage, lastDoneActivity, recentSkips, recentlyShown };
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-function score(activity: Activity, input: PickInput, stats: Stats, rand: () => number): Pick {
+/** Draw one item with probability proportional to its weight. */
+function weightedPick<T>(items: { item: T; weight: number }[], r: number): T {
+  const sorted = [...items].sort((a, b) => b.weight - a.weight);
+  const total = sorted.reduce((sum, x) => sum + x.weight, 0);
+  let acc = 0;
+  for (const x of sorted) {
+    acc += x.weight / total;
+    if (r < acc) return x.item;
+  }
+  return sorted[sorted.length - 1].item;
+}
+
+interface Ctx {
+  input: PickInput;
+  stats: Stats;
+  chosen: Map<InterestId, InterestChoice["kind"]>;
+  byInterest: Map<InterestId, Activity[]>;
+}
+
+/** Each fitting activity is listed under every chosen interest it counts toward. */
+function groupByInterest(candidates: Activity[], chosen: Ctx["chosen"]) {
+  const byInterest = new Map<InterestId, Activity[]>();
+  for (const a of candidates) {
+    for (const i of a.interests) {
+      if (!chosen.has(i)) continue;
+      byInterest.set(i, [...(byInterest.get(i) ?? []), a]);
+    }
+  }
+  return byInterest;
+}
+
+const neglect = (days: number | undefined, max: number) => (Math.min(days ?? 14, 14) / 14) * max;
+
+/** How many of these activities were shown recently, as a penalty. */
+function shownPenalty(activities: Activity[], stats: Stats, each: number, cap: number) {
+  const n = activities.filter((a) => stats.recentlyShown.has(a.id)).length;
+  // If everything here was just shown, it would only repeat: push it well down.
+  const exhausted = n > 0 && n === activities.length ? 2 : 0;
+  return Math.min(n * each, cap) + exhausted;
+}
+
+function categoryWeight(category: CategoryId, ctx: Ctx): number {
+  const { stats, chosen, byInterest, input } = ctx;
+  const interests = [...byInterest.keys()].filter((i) => INTEREST_BY_ID[i].category === category);
+  const acts = [...new Set(interests.flatMap((i) => byInterest.get(i)!))];
+  const days = Math.min(...interests.map((i) => stats.daysSince[i] ?? Infinity));
+
+  let s = neglect(Number.isFinite(days) ? days : undefined, 2);
+  if (interests.some((i) => chosen.get(i) === "goal")) s += 1.5;
+  s -= shownPenalty(acts, stats, 0.8, 3);
+  s -= 0.5 * Math.max(0, ...interests.map((i) => input.session.interestPenalty[i] ?? 0));
+  // More chosen interests here = a bit more likely, but not proportionally.
+  return Math.exp(0.8 * s) * (1 + 0.25 * (interests.length - 1));
+}
+
+function interestWeight(interest: InterestId, ctx: Ctx): number {
+  const { stats, chosen, byInterest, input } = ctx;
+  let s = neglect(stats.daysSince[interest], 3);
+  if (chosen.get(interest) === "goal") s += 2;
+  s += clamp((stats.weekAverage - (stats.weekCount[interest] ?? 0)) * 0.5, -1.5, 1.5);
+  s -= shownPenalty(byInterest.get(interest)!, stats, 0.8, 3);
+  s -= input.session.interestPenalty[interest] ?? 0;
+  return Math.exp(0.8 * s);
+}
+
+function activityScore(activity: Activity, ctx: Ctx, rand: () => number): number {
+  const { input, stats } = ctx;
   const now = input.conditions.now.getTime();
   const available = availableMinutes(input.checkIn.minutes);
-  const chosen = new Map(input.profile.interests.map((i) => [i.id, i.kind]));
-  const mine = activity.interests.filter((i) => chosen.has(i));
-
-  // The most neglected of the user's interests this activity serves drives the score.
-  const days = (i: InterestId) => stats.daysSince[i] ?? Infinity;
-  const focus = mine.reduce((a, b) => (days(b) > days(a) ? b : a), mine[0]);
-  const focusDays = stats.daysSince[focus];
-  const focusName = INTEREST_BY_ID[focus].name;
-  const isGoal = mine.some((i) => chosen.get(i) === "goal");
-
   let s = 0;
-  // Neglect: the longer since this interest, the stronger the pull (caps at 2 weeks).
-  s += (Math.min(focusDays ?? 14, 14) / 14) * 3;
-  // Goals outrank hobbies.
-  if (isGoal) s += 2;
-  // Balance across the week.
-  s += clamp((stats.weekAverage - (stats.weekCount[focus] ?? 0)) * 0.5, -1.5, 1.5);
   // Use the time you have well.
   s += 0.75 * Math.min(1, activity.maxMinutes / available);
   // Match your energy.
@@ -169,34 +246,67 @@ function score(activity: Activity, input: PickInput, stats: Stats, rand: () => n
   const last = stats.lastDoneActivity[activity.id];
   if (last === undefined) s += 0.5;
   else if (now - last < 2 * DAY_MS) s -= 2;
-  // Recently skipped.
+  // Recently skipped or shown.
   s -= Math.min((stats.recentSkips[activity.id] ?? 0) * 1.5, 4);
-  // "Not feeling it" this session.
-  s -= Math.max(0, ...mine.map((i) => input.session.interestPenalty[i] ?? 0));
+  if (stats.recentlyShown.has(activity.id)) s -= 1;
   // A little randomness so it doesn't feel robotic.
   s += rand() * 1.5;
-
-  let reason: string;
-  if (focusDays === undefined) reason = `Nothing logged for ${focusName} yet.`;
-  else if (focusDays >= 3) reason = `Last ${focusName} activity: ${Math.floor(focusDays)} days ago.`;
-  else if (isGoal) reason = `${focusName} is one of your goals.`;
-  else if (last === undefined) reason = "Something you haven't tried yet.";
-  else reason = `Fits your ${input.checkIn.minutes === 60 ? "hour" : `${input.checkIn.minutes} minutes`}.`;
-
-  return { activity, score: s, reason };
+  return s;
 }
 
+function reasonFor(activity: Activity, interest: InterestId, ctx: Ctx): string {
+  const { input, stats, chosen } = ctx;
+  const days = stats.daysSince[interest];
+  const name = INTEREST_BY_ID[interest].name;
+  if (days === undefined) return `Nothing logged for ${name} yet.`;
+  if (days >= 3) return `Last ${name} activity: ${Math.floor(days)} days ago.`;
+  if (chosen.get(interest) === "goal") return `${name} is one of your goals.`;
+  if (stats.lastDoneActivity[activity.id] === undefined) return "Something you haven't tried yet.";
+  return `Fits your ${input.checkIn.minutes === 60 ? "hour" : `${input.checkIn.minutes} minutes`}.`;
+}
+
+function context(input: PickInput): Ctx {
+  const chosen = new Map(input.profile.interests.map((i) => [i.id, i.kind]));
+  const candidates = input.activities.filter((a) => fits(a, input));
+  return { input, stats: buildStats(input), chosen, byInterest: groupByInterest(candidates, chosen) };
+}
+
+/** Every activity that fits right now, best first. Mostly useful for checks and tests. */
 export function rankActivities(input: PickInput): Pick[] {
   const rand = input.random ?? Math.random;
-  const stats = buildStats(input);
-  return input.activities
-    .filter((a) => fits(a, input))
-    .map((a) => score(a, input, stats, rand))
-    .sort((a, b) => b.score - a.score);
+  const ctx = context(input);
+  const seen = new Map<string, Pick>();
+  for (const [interest, acts] of ctx.byInterest) {
+    const w = Math.log(interestWeight(interest, ctx) * categoryWeight(INTEREST_BY_ID[interest].category, ctx));
+    for (const a of acts) {
+      const score = w + activityScore(a, ctx, rand);
+      const prev = seen.get(a.id);
+      if (!prev || score > prev.score) seen.set(a.id, { activity: a, score, reason: reasonFor(a, interest, ctx) });
+    }
+  }
+  return [...seen.values()].sort((a, b) => b.score - a.score);
 }
 
 export function pickActivity(input: PickInput): Pick | null {
-  return rankActivities(input)[0] ?? null;
+  const rand = input.random ?? Math.random;
+  const ctx = context(input);
+  if (ctx.byInterest.size === 0) return null;
+
+  const categories = [...new Set([...ctx.byInterest.keys()].map((i) => INTEREST_BY_ID[i].category))];
+  const category = weightedPick(
+    categories.map((c) => ({ item: c, weight: categoryWeight(c, ctx) })),
+    rand(),
+  );
+  const interests = [...ctx.byInterest.keys()].filter((i) => INTEREST_BY_ID[i].category === category);
+  const interest = weightedPick(
+    interests.map((i) => ({ item: i, weight: interestWeight(i, ctx) })),
+    rand(),
+  );
+  const best = ctx.byInterest
+    .get(interest)!
+    .map((a) => ({ a, s: activityScore(a, ctx, rand) }))
+    .reduce((x, y) => (y.s > x.s ? y : x));
+  return { activity: best.a, score: best.s, reason: reasonFor(best.a, interest, ctx) };
 }
 
 // ---------- reacting to skips ----------
@@ -221,6 +331,7 @@ export function applySkip(
   const nextSession: SessionState = {
     excluded: [...session.excluded, activity.id],
     interestPenalty: { ...session.interestPenalty },
+    shown: session.shown ?? [],
   };
   let note: string | null = null;
 

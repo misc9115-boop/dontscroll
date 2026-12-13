@@ -142,7 +142,14 @@ export function migrateProfile(raw: unknown): Profile | null {
     );
     raw = { interests, gear: raw.gear ?? [], blocked: raw.blocked ?? [] };
   }
-  return validProfile(raw) ? raw : null;
+  if (!validProfile(raw)) return null;
+  if ((raw.gearVersion ?? 1) < 2) {
+    // Computer and oven used to be assumed. Keep showing those activities.
+    const gear = [...raw.gear];
+    for (const g of ["computer", "oven"] as const) if (!gear.includes(g)) gear.push(g);
+    return { ...raw, gear, gearVersion: 2 };
+  }
+  return raw;
 }
 
 function validCompletion(c: unknown): c is Completion {

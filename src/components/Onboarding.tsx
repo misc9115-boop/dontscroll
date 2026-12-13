@@ -9,21 +9,27 @@ import { Button } from "./ui";
 const STEPS = [
   {
     title: "What are you into?",
-    sub: "Pick the specific things you'd like suggestions for. You can change these any time.",
+    sub: "Open a category and pick the specific things you'd like suggestions for. You can change these any time.",
   },
   {
     title: "Which are goals?",
-    sub: "Goals are things you're trying to get better at. They come up more often. Hobbies are just for fun.",
+    sub: "Tap the ones you're trying to get better at. Goals come up more often. Everything else is a hobby, just for fun.",
   },
   {
     title: "What do you have?",
-    sub: "Some activities need gear. Leave anything you don't own unselected.",
+    sub: "Some activities need gear. Pick what you own. On the home screen you can turn off anything you don't have with you.",
   },
 ];
 
 export default function Onboarding({ onDone }: { onDone: (p: Profile) => Promise<void> }) {
   const [step, setStep] = useState(0);
-  const [profile, setProfile] = useState<Profile>({ interests: [], gear: [], blocked: [] });
+  const [profile, setProfile] = useState<Profile>({
+    interests: [],
+    // Most people have these; easy to untick.
+    gear: ["computer", "oven"],
+    blocked: [],
+    gearVersion: 2,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);

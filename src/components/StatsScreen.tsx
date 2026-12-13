@@ -6,6 +6,8 @@ import { CATEGORY_BY_ID, INTEREST_BY_ID } from "@/lib/catalog";
 import type { Completion, InterestId, Profile } from "@/lib/types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Lists show this many rows until you tap "Show all". */
+const SHORT_LIST = 6;
 
 function formatMinutes(m: number) {
   if (m < 60) return `${m}m`;
@@ -32,6 +34,14 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
+function ShowAll({ open, onClick, total }: { open: boolean; onClick: () => void; total: number }) {
+  return (
+    <button type="button" onClick={onClick} className="label mt-4 underline decoration-line-strong underline-offset-4 hover:text-ink">
+      {open ? "Show less" : `Show all ${total}`}
+    </button>
+  );
+}
+
 export default function StatsScreen({
   profile,
   completions,
@@ -42,6 +52,8 @@ export default function StatsScreen({
   onDelete: (id: string) => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [allInterests, setAllInterests] = useState(false);
+  const [allRecent, setAllRecent] = useState(false);
   // Captured once when the tab opens so numbers don't shift between re-renders.
   const [now] = useState(() => Date.now());
 
@@ -66,13 +78,17 @@ export default function StatsScreen({
   }
   const sorted = [...rows.entries()].sort((a, b) => b[1].count - a[1].count || b[1].minutes - a[1].minutes);
   const maxCount = Math.max(1, ...sorted.map(([, r]) => r.count));
+  const done = sorted.filter(([, r]) => r.count > 0);
+  const notYet = sorted.filter(([, r]) => r.count === 0).map(([id]) => INTEREST_BY_ID[id].name);
+  const shownInterests = allInterests ? done : done.slice(0, SHORT_LIST);
 
   const neglectedGoal = profile.interests
     .filter((i) => i.kind === "goal")
     .map((i) => ({ id: i.id, last: rows.get(i.id)?.last ?? null }))
     .sort((a, b) => (a.last ?? 0) - (b.last ?? 0))[0];
 
-  const recent = [...completions].reverse().slice(0, 30);
+  const history = [...completions].reverse();
+  const recent = allRecent ? history.slice(0, 100) : history.slice(0, SHORT_LIST);
 
   return (
     <div className="animate-enter lg:pt-4">
@@ -94,8 +110,11 @@ export default function StatsScreen({
       <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
         <section>
           <h2 className="label mb-4">By interest</h2>
+          {done.length === 0 && (
+            <p className="border-t border-line pt-4 text-muted">Bars show up here once you log something.</p>
+          )}
           <ul className="space-y-4" aria-label="Activities completed per interest">
-            {sorted.map(([id, r]) => {
+            {shownInterests.map(([id, r]) => {
               const info = INTEREST_BY_ID[id];
               const kind = profile.interests.find((i) => i.id === id)?.kind;
               return (
@@ -122,6 +141,15 @@ export default function StatsScreen({
               );
             })}
           </ul>
+          {done.length > SHORT_LIST && (
+            <ShowAll open={allInterests} onClick={() => setAllInterests(!allInterests)} total={done.length} />
+          )}
+          {notYet.length > 0 && done.length > 0 && (
+            <p className="mt-6 text-sm text-muted">
+              <span className="label mr-2">Not yet</span>
+              {notYet.length <= 6 ? notYet.join(", ") : `${notYet.slice(0, 5).join(", ")} and ${notYet.length - 5} more`}
+            </p>
+          )}
         </section>
 
         <section>
@@ -164,6 +192,9 @@ export default function StatsScreen({
                 );
               })}
             </ul>
+          )}
+          {history.length > SHORT_LIST && (
+            <ShowAll open={allRecent} onClick={() => setAllRecent(!allRecent)} total={history.length} />
           )}
         </section>
       </div>

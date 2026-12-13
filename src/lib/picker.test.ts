@@ -196,6 +196,49 @@ describe("smart rotation", () => {
   });
 });
 
+describe("balance", () => {
+  // Small seeded random so the test is repeatable.
+  const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+  it("doesn't let an area with many interests crowd out the rest", () => {
+    const p: Profile = {
+      interests: ["running", "walking", "strength", "yoga", "hiit", "calisthenics", "fiction", "puzzles"].map((id) => ({
+        id,
+        kind: "hobby" as const,
+      })),
+      gear: [],
+      blocked: [],
+    };
+    const counts: Record<string, number> = {};
+    const random = seeded(42);
+    for (let n = 0; n < 600; n++) {
+      const a = pickActivity(input({ profile: p, random }))!.activity;
+      counts[a.category] = (counts[a.category] ?? 0) + 1;
+    }
+    expect(counts.reading / 600).toBeGreaterThan(0.2);
+    expect(counts.games / 600).toBeGreaterThan(0.2);
+    expect(counts.fitness / 600).toBeLessThan(0.6);
+  });
+
+  it("moves on to something else when you pick again", () => {
+    let session = emptySession();
+    const seen = new Set<string>();
+    for (let n = 0; n < 6; n++) {
+      const a = pickActivity(input({ session, random: seeded(n + 1) }))!.activity;
+      expect(seen.has(a.id), a.id).toBe(false);
+      seen.add(a.id);
+      session = { ...session, shown: [...(session.shown ?? []), a.id] };
+    }
+  });
+
+  it("only uses gear you have with you", () => {
+    const p: Profile = { interests: [{ id: "guitar", kind: "goal" }], gear: ["guitar"], blocked: [] };
+    const home = { minutes: 30, budget: 0, energy: 2, place: "home" } as const;
+    expect(pickActivity(input({ profile: p, checkIn: home }))).not.toBeNull();
+    expect(pickActivity(input({ profile: p, checkIn: { ...home, away: ["guitar"] } }))).toBeNull();
+  });
+});
+
 describe("applySkip", () => {
   const base = { minutes: 60, budget: 3, energy: 3, place: "home" } as const;
 

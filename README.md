@@ -4,12 +4,12 @@ One good thing to do instead of scrolling. You tell it how much time, money and 
 
 ## Features
 
-- **Onboarding:** pick specific interests (Running, Guitar, Baking, Chess… 62 across 12 categories), mark each as a **goal** (suggested more often) or a **hobby**, and check off gear you own.
-- **Check-in:** time (5 / 15 / 30 / 60+ min), budget ($0 / $10 / $20 / $50+), energy, and where you are. Time of day and weather (via Open-Meteo, optional) are detected automatically.
-- **One decision:** smart rotation favors neglected interests and goals, balances the week, avoids repeats and recent skips, and adds a little randomness. It filters out anything that doesn't fit (gear, weather, daylight, late-night calls…).
+- **Onboarding:** pick specific interests (Running, Guitar, Baking, Chess, Video games… 81 across 13 categories, about 390 activities), mark the ones that are **goals** (suggested more often), and check off gear you own (27 items: weights, yoga mat, ukulele, deck of cards, camera…).
+- **Check-in:** time (5 / 15 / 30 / 60+ min), budget ($0 / $10 / $20 / $50+), energy, where you are, and which of your gear you have with you right now. Time of day and weather (via Open-Meteo, optional) are detected automatically.
+- **One decision:** picks a category first, then one of your interests in it, then the best activity, so no single area (like workouts) takes over. Favors neglected interests and goals, avoids anything shown in the last day and recent skips, and filters out anything that doesn't fit (gear, weather, daylight, late-night calls…).
 - **Skip with a reason:** "too tired" lowers energy, "not enough time" shortens time, "too expensive" lowers budget, "not feeling it" steers away from that interest, and "never" hides the activity (undo in Settings).
 - **Did it:** optional minutes and a note, saved to your history.
-- **Log:** total done, time logged, last 7 days, per-interest bars, a goal that needs attention, and recent history.
+- **Log:** total done, time logged, last 7 days, per-interest bars, a goal that needs attention, and recent history (short lists with "Show all").
 - **Your data stays on your device.** No account or database. Export a backup file from Settings and import it on another phone.
 - Works as a full web page on a computer and as an app on your phone's home screen (PWA).
 

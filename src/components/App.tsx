@@ -35,6 +35,8 @@ function Main({ store }: { store: DataStore }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("now");
+  /** Open Settings scrolled to Gear (from the home screen's gear list). */
+  const [focusGear, setFocusGear] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -61,6 +63,7 @@ function Main({ store }: { store: DataStore }) {
   };
 
   const go = (t: Tab) => {
+    setFocusGear(false);
     setTab(t);
     window.scrollTo({ top: 0 });
   };
@@ -114,6 +117,10 @@ function Main({ store }: { store: DataStore }) {
             onProfileChange={saveProfile}
             onEvent={(e) => setData((d) => d && { ...d, events: [...d.events, e] })}
             onCompletion={(c) => setData((d) => d && { ...d, completions: [...d.completions, c] })}
+            onEditGear={() => {
+              setFocusGear(true);
+              setTab("settings");
+            }}
           />
         )}
         {tab === "log" && (
@@ -127,7 +134,12 @@ function Main({ store }: { store: DataStore }) {
           />
         )}
         {tab === "settings" && (
-          <SettingsScreen profile={profile} completionCount={data.completions.length} onSave={saveProfile} />
+          <SettingsScreen
+            profile={profile}
+            completionCount={data.completions.length}
+            onSave={saveProfile}
+            focusGear={focusGear}
+          />
         )}
       </main>
 

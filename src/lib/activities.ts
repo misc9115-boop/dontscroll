@@ -38,6 +38,8 @@ const ROWS: Record<InterestId, Row[]> = {
     ["carries-lunges", "Carries & lunges", 15, 20, 0, 3, "h", "Hold heavy weights and walk 30 steps, then 10 lunges each leg. Four rounds.", { gear: ["weights"] }],
     ["lift-form", "Learn one lift properly", 15, 20, 0, 2, "h", "Watch a form guide for the squat or deadlift and practice with a light weight.", { gear: ["weights"] }],
     ["gym-pass", "Gym day-pass workout", 45, 90, 2, 3, "o", "Get a day pass and try a machine or class you've never used.", DAY],
+    ["kettlebell-swings", "Kettlebell swings", 10, 15, 0, 3, "h", "Hinge at the hips and snap them forward. 10 sets of 10 with rest between.", { gear: ["kettlebell"] }],
+    ["kettlebell-flow", "Kettlebell full-body", 20, 30, 0, 3, "h", "Goblet squats, swings, rows, and presses. 3 rounds of 10 each.", { gear: ["kettlebell"] }],
   ],
   calisthenics: [
     ["pushup-ladder", "Push-up ladder", 5, 10, 0, 3, "h", "Do 1 push-up, rest a breath, then 2, then 3… up to 10 or until your form breaks. Knees down is fine."],
@@ -52,6 +54,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["morning-yoga", "Five-pose wake-up", 10, 10, 0, 2, "h", "Cat-cow, downward dog, low lunge both sides, forward fold. Slow breaths."],
     ["balance-poses", "Balance poses", 10, 10, 0, 1, "hw", "Tree, warrior III, and eagle. Hold each 30 seconds per side, eyes on one spot."],
     ["yoga-class", "Drop-in yoga class", 60, 75, 2, 2, "o", "Find a beginner-friendly drop-in class nearby."],
+    ["mat-pilates", "Mat Pilates", 15, 30, 0, 2, "h", "The hundred, roll-ups, single-leg stretches, and side kicks. Slow and controlled.", { gear: ["yoga-mat"] }],
   ],
   mobility: [
     ["full-stretch", "Full-body stretch", 10, 15, 0, 1, "hw", "Hold each stretch 30 seconds: hamstrings, hips, chest, shoulders, neck."],
@@ -59,6 +62,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["hip-mobility", "Hip mobility routine", 10, 15, 0, 1, "h", "90/90 switches, pigeon pose, deep squat hold. Move slowly."],
     ["bedtime-stretch", "Bedtime stretch", 10, 10, 0, 1, "h", "Gentle forward fold, figure-four, and a lying twist. Lights low."],
     ["joint-prep", "Ankle & wrist care", 5, 10, 0, 1, "hw", "Ankle circles, calf raises, wrist circles, and finger stretches. Two rounds."],
+    ["foam-roll", "Foam roll", 10, 15, 0, 1, "h", "Calves, quads, upper back, and glutes. Slow passes, pause on tight spots.", { gear: ["foam-roller"] }],
   ],
   cycling: [
     ["bike-ride", "Bike ride", 20, 90, 0, 2, "ho", "Ride a loop you haven't done before. Helmet on.", { gear: ["bike"], outdoor: true }],
@@ -93,6 +97,14 @@ const ROWS: Record<InterestId, Row[]> = {
     ["partner-basic", "Learn a partner-dance basic", 15, 20, 0, 2, "h", "Salsa, swing, or two-step: learn the basic step solo, counting out loud."],
     ["dance-class", "Drop-in dance class", 60, 90, 2, 3, "o", "Find a beginner drop-in class: hip-hop, salsa, contemporary, anything."],
     ["social-dance", "Go to a social dance night", 60, 180, 1, 2, "o", "Many swing and salsa nights start with a free beginner lesson."],
+  ],
+  sports: [
+    ["shoot-hoops", "Shoot hoops", 20, 45, 0, 2, "o", "Find a court. 10 shots from five spots, then free throws until you make five in a row.", with_(OUT_DAY, { gear: ["ball"] })],
+    ["keepy-uppy", "Ball juggling", 10, 15, 0, 2, "ho", "Keep a ball off the ground with your feet. Beat your record.", with_(OUT, { gear: ["ball"] })],
+    ["wall-passes", "Wall passes", 15, 20, 0, 2, "o", "Kick or throw against a wall, alternating left and right, 50 each.", with_(OUT, { gear: ["ball"] })],
+    ["pickup-game", "Join a pickup game", 45, 90, 0, 3, "o", "Head to a park or court where people play and ask to join.", OUT_DAY],
+    ["ball-skills", "Learn one ball skill", 15, 20, 0, 2, "ho", "A crossover dribble, a step-over, or a spiral throw. Watch a tutorial, then drill it.", with_(OUT, { gear: ["ball"] })],
+    ["rec-league", "Look up a rec league", 15, 15, 0, 1, "how", "Find a beginner-friendly local league or drop-in and sign up for the next session."],
   ],
 
   // ───────────── Mindfulness ─────────────
@@ -144,6 +156,8 @@ const ROWS: Record<InterestId, Row[]> = {
     ["strumming", "Strumming patterns", 10, 15, 0, 1, "h", "Learn two new strumming patterns and play each over a simple progression.", { gear: ["guitar"], avoidLateNight: true }],
     ["fingerpicking", "Fingerpicking pattern", 15, 20, 0, 1, "h", "Learn a Travis-style pattern slowly over one chord, then two.", { gear: ["guitar"] }],
     ["guitar-playalong", "Play along with a recording", 20, 30, 0, 1, "h", "Put on a song you know and play along start to finish without stopping.", { gear: ["guitar"], avoidLateNight: true }],
+    ["ukulele-chords", "Ukulele: four chords", 10, 15, 0, 1, "h", "C, G, Am, F. Switch between them slowly, then play any song that uses all four.", { gear: ["ukulele"] }],
+    ["ukulele-song", "Learn a song on ukulele", 20, 40, 0, 1, "h", "Pick an easy song and learn it start to finish.", with_(NOT_LATE, { gear: ["ukulele"] })],
   ],
   piano: [
     ["piano-scales", "Piano scales & arpeggios", 10, 15, 0, 1, "h", "Two scales, hands together, slow and even, with a metronome.", { gear: ["keyboard"] }],
@@ -167,11 +181,18 @@ const ROWS: Record<InterestId, Row[]> = {
     ["transcribe", "Transcribe a song by ear", 20, 40, 0, 1, "h", "Work out the melody or bass line of a song you know, one phrase at a time."],
     ["analyze-song", "Analyze a song's chords", 15, 20, 0, 1, "how", "Look up the chords to a favorite song and figure out why the chorus feels the way it does."],
   ],
+  drums: [
+    ["pad-rudiments", "Drum rudiments", 10, 15, 0, 1, "h", "Single strokes, doubles, and paradiddles on the pad with a metronome. Speed up 5 bpm when clean.", { gear: ["drum-pad"] }],
+    ["drum-playalong", "Drum along to a song", 15, 30, 0, 2, "h", "Pick a song with a simple beat and keep time on the pad all the way through.", with_(NOT_LATE, { gear: ["drum-pad"] })],
+    ["body-percussion", "Body percussion", 5, 10, 0, 2, "hw", "Clap, snap, and stomp a four-beat pattern. Add one sound each round."],
+    ["drum-circle", "Find a drum circle", 60, 120, 0, 2, "o", "Many parks and community centers host free drum circles. Just show up.", NOT_LATE],
+    ["groove-listening", "Listen for the drums", 15, 20, 0, 1, "how", "Play three songs and only follow the drums. Count along and tap the kick and snare."],
+  ],
   songwriting: [
     ["write-melody", "Write a short melody", 20, 40, 0, 1, "h", "Hum or play an 8-bar melody and record it in your voice memos."],
     ["write-lyrics", "Write a verse of lyrics", 15, 30, 0, 1, "how", "Pick a feeling from today and write four lines about it. Rhymes optional."],
     ["chord-loop", "Write a chord progression", 20, 20, 0, 1, "h", "Pick four chords, loop them, and hum over the top until something sticks."],
-    ["make-beat", "Make a beat", 30, 60, 0, 1, "h", "Open a free browser music maker and build a 4-bar drum loop with a bass line."],
+    ["make-beat", "Make a beat", 30, 60, 0, 1, "h", "Open a free browser music maker and build a 4-bar drum loop with a bass line.", { gear: ["computer"] }],
   ],
   listening: [
     ["album-listen", "Listen to a full album", 30, 60, 0, 1, "how", "Start to finish, nothing else going on. Note your favorite moment."],
@@ -183,11 +204,11 @@ const ROWS: Record<InterestId, Row[]> = {
 
   // ───────────── Learning ─────────────
   coding: [
-    ["coding-challenge", "Solve a coding challenge", 20, 45, 0, 1, "hw", "Pick an easy problem on a practice site and solve it without looking up the answer."],
-    ["tiny-webpage", "Build a tiny web page", 30, 60, 0, 1, "hw", "Make a one-page site about something you like, using just HTML and CSS."],
-    ["code-concept", "Learn one programming concept", 20, 30, 0, 1, "hw", "Recursion, loops, APIs: pick one, read a beginner guide, and write a small example."],
-    ["read-code", "Read someone else's code", 20, 20, 0, 1, "hw", "Open a small open-source project and figure out what one file does."],
-    ["typing-practice", "Typing practice", 10, 10, 0, 1, "hw", "10 minutes of touch-typing drills. Accuracy first, speed second."],
+    ["coding-challenge", "Solve a coding challenge", 20, 45, 0, 1, "hw", "Pick an easy problem on a practice site and solve it without looking up the answer.", { gear: ["computer"] }],
+    ["tiny-webpage", "Build a tiny web page", 30, 60, 0, 1, "hw", "Make a one-page site about something you like, using just HTML and CSS.", { gear: ["computer"] }],
+    ["code-concept", "Learn one programming concept", 20, 30, 0, 1, "hw", "Recursion, loops, APIs: pick one, read a beginner guide, and write a small example.", { gear: ["computer"] }],
+    ["read-code", "Read someone else's code", 20, 20, 0, 1, "hw", "Open a small open-source project and figure out what one file does.", { gear: ["computer"] }],
+    ["typing-practice", "Typing practice", 10, 10, 0, 1, "hw", "10 minutes of touch-typing drills. Accuracy first, speed second.", { gear: ["computer"] }],
   ],
   science: [
     ["new-concept", "Learn one science or math idea", 15, 30, 0, 1, "how", "Pick one concept, watch a short explainer, then try a practice problem."],
@@ -202,12 +223,6 @@ const ROWS: Record<InterestId, Row[]> = {
     ["local-history", "Learn where you live", 20, 30, 0, 1, "how", "Look up how your town or street got its name and one thing that happened there."],
     ["on-this-day", "On this day in history", 15, 15, 0, 1, "how", "Look up what happened on today's date and read about one event properly."],
   ],
-  chess: [
-    ["chess-puzzles", "Chess tactics puzzles", 10, 20, 0, 1, "how", "Solve 10 tactics puzzles. Look for checks, captures, and threats first."],
-    ["rapid-game", "Play a rapid game", 15, 30, 0, 1, "how", "Play one 10-minute game and review your biggest mistake afterward."],
-    ["chess-opening", "Study one opening", 20, 20, 0, 1, "how", "Learn the first five moves of one opening and why each move is played."],
-    ["classic-game", "Replay a classic game", 20, 30, 0, 1, "how", "Play through a famous game move by move and guess the next move before you look."],
-  ],
   memory: [
     ["memory-palace", "Build a memory palace", 15, 20, 0, 1, "how", "Memorize a list, like countries or elements, by placing items around a room you know."],
     ["flashcards", "Review flashcards", 10, 15, 0, 1, "how", "Clear your due cards in a spaced-repetition deck, or make 10 new ones.", { also: ["vocab"] }],
@@ -220,6 +235,47 @@ const ROWS: Record<InterestId, Row[]> = {
     ["podcast-notes", "Educational podcast + notes", 20, 45, 0, 1, "how", "Listen to one episode and jot down the best idea from it."],
     ["local-workshop", "Take a local class or workshop", 60, 180, 3, 2, "o", "Find a one-off class nearby: woodworking, photography, improv, anything new."],
     ["free-lecture", "Go to a free lecture", 60, 90, 0, 1, "o", "Libraries, colleges, and bookstores often host free talks. Find one this week."],
+  ],
+
+  // ───────────── Games & Puzzles ─────────────
+  chess: [
+    ["chess-puzzles", "Chess tactics puzzles", 10, 20, 0, 1, "how", "Solve 10 tactics puzzles. Look for checks, captures, and threats first."],
+    ["rapid-game", "Play a rapid game", 15, 30, 0, 1, "how", "Play one 10-minute game and review your biggest mistake afterward."],
+    ["chess-opening", "Study one opening", 20, 20, 0, 1, "how", "Learn the first five moves of one opening and why each move is played."],
+    ["classic-game", "Replay a classic game", 20, 30, 0, 1, "how", "Play through a famous game move by move and guess the next move before you look."],
+    ["chess-otb", "Play chess on a real board", 30, 60, 0, 1, "h", "Set up the board with someone, play slowly, and talk through one move each of you regret afterward.", with_(NOT_LATE, { gear: ["chess-set"] })],
+    ["chess-endgame", "Learn one endgame", 15, 20, 0, 1, "how", "King and rook against king: learn the box method and checkmate a computer in under 20 moves."],
+  ],
+  games: [
+    ["board-game", "Play a board game", 30, 90, 0, 1, "h", "Grab whoever's around and play a game. No screens.", { gear: ["board-games"] }],
+    ["solo-board-game", "Play a board game solo", 30, 60, 0, 1, "h", "Many games have a solo mode. Look up the rules for one you own and play a round.", { gear: ["board-games"] }],
+    ["teach-game", "Teach someone a game", 30, 60, 0, 1, "h", "Pick a game you know well and teach it to someone who's never played.", with_(NOT_LATE, { gear: ["board-games"], also: ["friends"] })],
+    ["board-game-cafe", "Go to a board game café", 60, 180, 1, 2, "o", "Pay the table fee, ask staff to recommend something new, and play.", NOT_LATE],
+    ["paper-games", "Pen-and-paper game", 10, 20, 0, 1, "hw", "Dots and boxes, battleships, or categories. All you need is paper and one other person."],
+    ["game-night-invite", "Invite people to a game night", 10, 10, 0, 1, "how", "Text three people and set a date this week."],
+  ],
+  "card-games": [
+    ["learn-card-game", "Learn a new card game", 20, 30, 0, 1, "h", "Look up the rules to a classic card game and teach it to someone.", { gear: ["cards"] }],
+    ["solitaire", "Play solitaire with real cards", 10, 20, 0, 1, "h", "Deal out a game of solitaire. Try a variant you don't know, like Golf or Spider.", { gear: ["cards"] }],
+    ["card-trick", "Learn a card trick", 15, 20, 0, 1, "h", "Learn one simple trick from a tutorial and practice it until you can do it without looking.", { gear: ["cards"] }],
+    ["two-player-cards", "Two-player card game", 15, 30, 0, 1, "h", "Gin rummy, cribbage, or speed. Play best of three.", { gear: ["cards"] }],
+    ["card-shuffle", "Learn the riffle shuffle", 10, 10, 0, 1, "hw", "Practice the riffle and bridge until the cards stop spraying everywhere.", { gear: ["cards"] }],
+    ["card-strategy", "Study card game strategy", 15, 20, 0, 1, "how", "Pick a card game you play and read one strategy guide. Try it next game."],
+  ],
+  puzzles: [
+    ["jigsaw", "Work on a jigsaw puzzle", 20, 60, 0, 1, "h", "Edges first, then sort by color. Put on music, not a show.", { gear: ["jigsaw"] }],
+    ["crossword", "Do a crossword", 10, 30, 0, 1, "how", "A daily crossword with a pen. Monday-level puzzles are the easiest."],
+    ["sudoku", "Solve a sudoku", 10, 20, 0, 1, "how", "Pick one level harder than you usually do. No guessing."],
+    ["logic-grid", "Solve a logic puzzle", 15, 30, 0, 1, "how", "A logic-grid or nonogram puzzle. Work it out on paper."],
+    ["riddles", "Solve five riddles", 5, 10, 0, 1, "how", "Find a list of classic riddles and give each one a real try before checking."],
+    ["make-puzzle", "Make a puzzle for someone", 20, 30, 0, 1, "hw", "Write a small crossword, word search, or riddle hunt for a friend.", { also: ["friends"] }],
+  ],
+  "video-games": [
+    ["strategy-game", "Play a strategy or puzzle game", 30, 60, 0, 1, "h", "Pick a game that makes you think, like a puzzle or strategy game, and play one focused session."],
+    ["coop-game", "Play a co-op game with someone", 30, 90, 0, 1, "h", "Play together, on the same couch or online. Voice chat on.", with_(NOT_LATE, { also: ["friends"] })],
+    ["indie-game", "Try a well-reviewed indie game", 30, 90, 2, 1, "h", "Pick a short, highly rated indie game and play the first hour."],
+    ["beat-level", "Beat the level you're stuck on", 20, 45, 0, 2, "h", "Watch how someone else does it if you need to, then do it yourself."],
+    ["rhythm-game", "Play a rhythm or dance game", 15, 30, 0, 2, "h", "Rhythm games are good for timing and reflexes. Go one difficulty up."],
   ],
 
   // ───────────── Reading ─────────────
@@ -322,13 +378,15 @@ const ROWS: Record<InterestId, Row[]> = {
     ["golden-hour", "Golden-hour photos", 20, 30, 0, 1, "o", "Go out in the hour before sunset and shoot whatever the light hits.", OUT_DAY],
     ["edit-photos", "Edit your best five photos", 15, 20, 0, 1, "hw", "Pick five recent photos and edit each one: crop, straighten, adjust light."],
     ["composition-rule", "Learn one composition rule", 15, 15, 0, 1, "how", "Leading lines, rule of thirds, framing: learn one and take five photos using it."],
+    ["manual-mode", "Shoot in manual mode", 20, 30, 0, 1, "ho", "Set aperture, shutter, and ISO yourself for 20 shots. Note which settings worked.", { gear: ["camera"] }],
+    ["one-subject", "One subject, 20 ways", 15, 30, 0, 1, "ho", "Pick one object and photograph it from 20 different angles and distances.", { gear: ["camera"] }],
   ],
   fiber: [
     ["knit-crochet", "Knit or crochet a few rows", 20, 45, 0, 1, "h", "Work on your current project, or start a simple dishcloth.", { gear: ["yarn"] }],
     ["new-stitch", "Learn a new stitch", 15, 20, 0, 1, "h", "Learn one new knit or crochet stitch and make a small swatch.", { gear: ["yarn"] }],
     ["start-scarf", "Start a scarf", 30, 60, 0, 1, "h", "Cast on and get a few inches done. Simple stitches only.", { gear: ["yarn"] }],
-    ["embroidery", "Embroider a small design", 30, 45, 1, 1, "h", "Draw a simple shape on fabric and stitch over it with backstitch."],
-    ["mend-clothes", "Mend a piece of clothing", 10, 20, 0, 1, "h", "Sew on a button or fix a small tear.", { also: ["diy"] }],
+    ["embroidery", "Embroider a small design", 30, 45, 1, 1, "h", "Draw a simple shape on fabric and stitch over it with backstitch.", { gear: ["sewing-kit"] }],
+    ["mend-clothes", "Mend a piece of clothing", 10, 20, 0, 1, "h", "Sew on a button or fix a small tear.", { also: ["diy"], gear: ["sewing-kit"] }],
   ],
   papercraft: [
     ["origami", "Fold three origami models", 15, 20, 0, 1, "hw", "A crane, a frog, and a box. Any square paper works."],
@@ -346,7 +404,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["redesign", "Redesign something on paper", 20, 30, 0, 1, "hw", "Redesign a logo, poster, or app screen you think is ugly."],
     ["event-poster", "Design a poster for a made-up event", 20, 30, 0, 1, "hw", "Invent an event and design its poster. Limit yourself to two fonts and two colors."],
     ["mood-board", "Make a mood board", 20, 30, 0, 1, "hw", "Collect images, colors, and type for a room, outfit, or project you're dreaming about."],
-    ["design-tool", "Learn a free design tool", 30, 45, 0, 1, "hw", "Open a free design app and recreate a simple poster or business card."],
+    ["design-tool", "Learn a free design tool", 30, 45, 0, 1, "hw", "Open a free design app and recreate a simple poster or business card.", { gear: ["computer"] }],
   ],
 
   // ───────────── Cooking ─────────────
@@ -357,10 +415,10 @@ const ROWS: Record<InterestId, Row[]> = {
     ["restaurant-copy", "Recreate a restaurant dish", 45, 90, 2, 2, "h", "Pick a dish you always order out and try making it at home."],
   ],
   baking: [
-    ["bake", "Bake something", 60, 180, 1, 2, "h", "Muffins, bread, or cookies. Follow the recipe exactly the first time."],
-    ["no-knead-bread", "Start a no-knead loaf", 10, 15, 1, 1, "h", "Mix flour, water, salt, and yeast. Leave it overnight and bake tomorrow."],
+    ["bake", "Bake something", 60, 180, 1, 2, "h", "Muffins, bread, or cookies. Follow the recipe exactly the first time.", { gear: ["oven"] }],
+    ["no-knead-bread", "Start a no-knead loaf", 10, 15, 1, 1, "h", "Mix flour, water, salt, and yeast. Leave it overnight and bake tomorrow.", { gear: ["oven"] }],
     ["pancakes", "Pancakes from scratch", 20, 30, 0, 1, "h", "No mix: flour, eggs, milk, baking powder. Get the first one right."],
-    ["bread-scratch", "Bake bread from scratch", 120, 180, 1, 2, "h", "A simple sandwich loaf: knead, rise, shape, rise, bake."],
+    ["bread-scratch", "Bake bread from scratch", 120, 180, 1, 2, "h", "A simple sandwich loaf: knead, rise, shape, rise, bake.", { gear: ["oven"] }],
   ],
   technique: [
     ["knife-skills", "Knife skills practice", 15, 20, 0, 1, "h", "Dice an onion, julienne a carrot, mince garlic. Slow and safe."],
@@ -377,7 +435,7 @@ const ROWS: Record<InterestId, Row[]> = {
   ],
   healthy: [
     ["snack-scratch", "Make a healthy snack from scratch", 10, 15, 0, 1, "h", "Hummus, energy balls, or veggie sticks with a homemade dip."],
-    ["smoothie", "Invent a smoothie", 10, 10, 0, 1, "h", "One fruit, one green, one protein, one liquid. Name your creation."],
+    ["smoothie", "Invent a smoothie", 10, 10, 0, 1, "h", "One fruit, one green, one protein, one liquid. Name your creation.", { gear: ["blender"] }],
     ["big-salad", "Build a big salad", 15, 20, 1, 1, "h", "Greens, a grain, a protein, something crunchy, and a homemade dressing."],
     ["overnight-oats", "Make overnight oats", 5, 10, 0, 1, "h", "Oats, milk, yogurt, fruit in a jar. Breakfast is done."],
     ["farmers-market", "Visit a farmers market", 30, 60, 2, 2, "o", "Buy one vegetable you've never cooked before.", OUT_DAY],
@@ -404,7 +462,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["geocaching", "Go geocaching", 30, 90, 0, 2, "o", "Find a nearby cache on a geocaching map and go hunt for it.", OUT_DAY],
   ],
   gardening: [
-    ["gardening", "Tend the garden", 15, 45, 0, 2, "h", "Weed, water, deadhead, or plant something.", OUT_DAY],
+    ["gardening", "Tend the garden", 15, 45, 0, 2, "h", "Weed, water, deadhead, or plant something.", with_(OUT_DAY, { gear: ["garden"] })],
     ["plant-seeds", "Plant something from seed", 15, 20, 1, 1, "h", "Herbs, beans, or flowers in a pot. Label it with today's date."],
     ["repot-plant", "Repot a houseplant", 15, 15, 1, 1, "h", "Move a root-bound plant into a pot one size bigger, with fresh soil."],
     ["herb-pot", "Start a windowsill herb pot", 15, 20, 1, 1, "h", "Basil, mint, or chives in a pot by your sunniest window."],
@@ -416,6 +474,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["insect-hunt", "Find five insects", 20, 30, 0, 1, "ho", "Look under leaves and logs. Photograph them and look up what they are.", OUT_DAY],
     ["nature-reserve", "Visit a nature reserve", 60, 120, 0, 2, "o", "Find the nearest reserve or wetland and walk its trail quietly.", OUT_DAY],
     ["litter-walk", "Litter pick-up walk", 20, 30, 0, 2, "o", "Bring a bag and gloves and clean up one block or stretch of path.", with_(OUT_DAY, { also: ["community"] })],
+    ["binocular-birding", "Birding with binoculars", 30, 60, 0, 1, "o", "Go to a park or the water and find five birds. Note their size, colors, and calls.", with_(OUT_DAY, { gear: ["binoculars"] })],
   ],
   sky: [
     ["sunset", "Watch the sunset", 20, 30, 0, 1, "ho", "Find a spot with a view west. Stay until the colors fade.", OUT_DAY],
@@ -427,7 +486,7 @@ const ROWS: Record<InterestId, Row[]> = {
   water: [
     ["kayak", "Rent a kayak or paddleboard", 90, 180, 3, 3, "o", "Find a rental by a lake or calm river. Wear the life jacket.", OUT_DAY],
     ["skip-stones", "Skip stones", 15, 30, 0, 1, "o", "Find a lake or river, collect flat stones, and beat your record.", OUT_DAY],
-    ["fishing", "Go fishing", 60, 180, 1, 1, "o", "Find a public spot that doesn't need a boat. Check local license rules.", OUT_DAY],
+    ["fishing", "Go fishing", 60, 180, 1, 1, "o", "Find a public spot that doesn't need a boat. Check local license rules.", with_(OUT_DAY, { gear: ["fishing-rod"] })],
     ["waterside-walk", "Walk along the water", 20, 45, 0, 1, "o", "Find the nearest river, lake, or coast and walk beside it.", OUT_DAY],
   ],
 
@@ -436,6 +495,7 @@ const ROWS: Record<InterestId, Row[]> = {
     ["call-friend", "Call a friend (not text)", 15, 30, 0, 1, "how", "Call someone you haven't talked to in a while. Ask a real question.", NOT_LATE],
     ["coffee-friend", "Grab coffee with someone", 30, 60, 1, 1, "o", "Invite a friend or coworker for a quick coffee.", NOT_LATE],
     ["reconnect", "Reconnect with an old friend", 10, 20, 0, 1, "how", "Message someone from years ago with a memory you share."],
+    ["plan-potluck", "Plan a potluck", 20, 20, 0, 1, "how", "Pick a date, invite five people, and ask everyone to bring one dish."],
     ["plan-hangout", "Plan a hangout", 10, 10, 0, 1, "how", "Pick a day this week and invite someone to do something specific."],
   ],
   family: [
@@ -455,12 +515,6 @@ const ROWS: Record<InterestId, Row[]> = {
     ["coworker-chat", "Real conversation with a coworker", 10, 15, 0, 1, "w", "Ask a coworker about something that isn't work."],
     ["join-club", "Sign up for a club or class", 15, 15, 0, 1, "how", "Find one group that meets regularly around something you like and sign up."],
     ["cafe-chat", "Strike up a conversation", 10, 20, 1, 2, "o", "At a café or shop, ask someone a genuine question. Small is fine.", NOT_LATE],
-  ],
-  games: [
-    ["board-game", "Play a board or card game", 30, 90, 0, 1, "h", "Grab whoever's around and play a game. No screens."],
-    ["learn-card-game", "Learn a new card game", 20, 30, 0, 1, "h", "Look up the rules to a classic card game and teach it to someone."],
-    ["plan-potluck", "Plan a potluck", 20, 20, 0, 1, "how", "Pick a date, invite five people, and ask everyone to bring one dish."],
-    ["game-night-invite", "Invite people to a game night", 10, 10, 0, 1, "how", "Text three people and set a date this week."],
   ],
   kindness: [
     ["small-favor", "Do a small favor unasked", 10, 20, 0, 1, "how", "Take out a neighbor's bin, bring a coworker a coffee, wash someone's dish."],

@@ -3,6 +3,7 @@ export type CategoryId =
   | "mindfulness"
   | "music"
   | "learning"
+  | "games"
   | "reading"
   | "writing"
   | "creativity"
@@ -16,15 +17,38 @@ export type CategoryId =
 export type InterestId = string;
 
 export type GearId =
-  | "guitar"
-  | "keyboard"
+  // fitness
   | "weights"
-  | "bike"
-  | "jump-rope"
+  | "kettlebell"
   | "resistance-bands"
   | "pull-up-bar"
+  | "jump-rope"
+  | "yoga-mat"
+  | "foam-roller"
+  | "bike"
+  | "ball"
+  // music
+  | "guitar"
+  | "ukulele"
+  | "keyboard"
+  | "drum-pad"
+  // art & craft
   | "paints"
-  | "yarn";
+  | "yarn"
+  | "sewing-kit"
+  | "camera"
+  // games
+  | "cards"
+  | "chess-set"
+  | "board-games"
+  | "jigsaw"
+  // home & outdoors
+  | "computer"
+  | "oven"
+  | "blender"
+  | "garden"
+  | "binoculars"
+  | "fishing-rod";
 
 export type Place = "home" | "out" | "work";
 
@@ -69,6 +93,11 @@ export interface Profile {
   gear: GearId[];
   /** Activities the user said "never suggest this" to. */
   blocked: string[];
+  /**
+   * 2 = the gear list includes computer and oven. Older profiles didn't have
+   * those, and activities that need them were shown to everyone.
+   */
+  gearVersion?: number;
 }
 
 export type TimeOption = 5 | 15 | 30 | 60;
@@ -79,6 +108,8 @@ export interface CheckIn {
   budget: BudgetOption;
   energy: EnergyLevel;
   place: Place;
+  /** Gear the user owns but doesn't have with them right now. */
+  away?: GearId[];
 }
 
 export interface Weather {

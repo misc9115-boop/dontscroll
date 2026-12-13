@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { ACTIVITY_BY_ID } from "@/lib/activities";
 import { eraseAll, exportBackup, importBackup } from "@/lib/store/local";
 import type { Profile } from "@/lib/types";
 import { GearPicker, InterestPicker, KindPicker } from "./ProfileFields";
 import { Button } from "./ui";
 
-function Section({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
+function Section({ id, title, sub, children }: { id?: string; title: string; sub?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-5 border-t border-line pt-6 lg:grid-cols-[240px_1fr] lg:gap-14">
+    <section id={id} className="scroll-mt-6 grid gap-5 border-t border-line pt-6 lg:grid-cols-[240px_1fr] lg:gap-14">
       <div>
         <h2 className="font-serif text-[28px] leading-tight">{title}</h2>
         {sub && <p className="mt-1.5 text-sm text-muted">{sub}</p>}
@@ -23,11 +23,18 @@ export default function SettingsScreen({
   profile,
   completionCount,
   onSave,
+  focusGear = false,
 }: {
   profile: Profile;
   completionCount: number;
   onSave: (p: Profile) => Promise<void>;
+  focusGear?: boolean;
 }) {
+  useEffect(() => {
+    if (!focusGear) return;
+    const el = document.getElementById("gear");
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24 });
+  }, [focusGear]);
   const [draft, setDraft] = useState<Profile>(profile);
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
 
@@ -93,17 +100,17 @@ export default function SettingsScreen({
         </p>
       </div>
 
-      <Section title="Interests" sub={`${draft.interests.length} selected. Suggestions only come from these.`}>
+      <Section title="Interests" sub={`${draft.interests.length} selected. Suggestions only come from these. Tap a category to open it.`}>
         <InterestPicker value={draft.interests} onChange={(interests) => update({ ...draft, interests })} />
       </Section>
 
       {draft.interests.length > 0 && (
-        <Section title="Goals" sub="Goals come up more often than hobbies.">
+        <Section title="Goals" sub="Highlighted ones are goals and come up more often. Tap to switch.">
           <KindPicker value={draft.interests} onChange={(interests) => update({ ...draft, interests })} />
         </Section>
       )}
 
-      <Section title="Gear" sub="Activities that need gear you don't have are skipped.">
+      <Section id="gear" title="Gear" sub="What you own. Activities that need gear you don't have are skipped.">
         <GearPicker value={draft.gear} onChange={(gear) => update({ ...draft, gear })} />
       </Section>
 
