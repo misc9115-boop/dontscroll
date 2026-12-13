@@ -1,7 +1,6 @@
 import type { Completion, Profile, SuggestionEvent } from "../types";
 
 export interface DataStore {
-  mode: "local" | "cloud";
   getProfile(): Promise<Profile | null>;
   saveProfile(profile: Profile): Promise<void>;
   /** Suggestion outcomes from the last `days` days. */

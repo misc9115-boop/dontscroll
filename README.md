@@ -10,6 +10,7 @@ One good thing to do instead of scrolling. You tell it how much time, money and 
 - **Skip with a reason:** "too tired" lowers energy, "not enough time" shortens time, "too expensive" lowers budget, "not feeling it" steers away from that category, and "never" hides the activity (undo in Settings).
 - **Did it:** optional minutes and a note, saved to your history.
 - **Stats:** total done, time logged, last 7 days, per-category bars, a goal that needs attention, and recent history.
+- **Your data stays on your device.** No account or database. Export a backup file from Settings and import it on another phone.
 - Installable on your phone's home screen (PWA), dark theme.
 
 ## Run it locally
@@ -19,19 +20,20 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Without Supabase keys it runs in **local mode**: no login, and data is saved in your browser only.
+Open http://localhost:3000.
 
-## Turn on accounts & sync (Supabase)
+## Put it online (free)
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates the tables with row-level security so each user only sees their own data.
-3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API** (project URL and publishable/anon key).
-4. Optional: to skip the confirmation email while testing, turn off **Authentication → Sign In / Providers → Email → Confirm email**.
-5. Restart `npm run dev`. You'll now see a sign-in screen.
+1. Import this GitHub repo on [vercel.com](https://vercel.com) and click **Deploy**. No settings or environment variables needed.
+2. On your phone, open the site and install it: **Share → Add to Home Screen** on iOS (Safari), or **Install app** on Android (Chrome).
 
-## Deploy (Vercel)
+## Where data is stored
 
-Import the GitHub repo on [vercel.com](https://vercel.com) and add the two `NEXT_PUBLIC_SUPABASE_*` env vars. In Supabase, set **Authentication → URL Configuration → Site URL** to your Vercel URL. On your phone, open the site and use **Share → Add to Home Screen** (iOS) or **Install app** (Android).
+Everything is saved in the browser on each device (localStorage). There are no accounts and nothing is sent to a server. The only network call is an optional weather lookup sent to Open-Meteo.
+
+- Each person and each device has its own separate data.
+- On iPhone, the home-screen app and Safari keep **separate** data. Pick one and stick with it (the home-screen app is best).
+- Clearing your browser data or deleting the app erases it. Use **Settings → Export** now and then to save a backup file, and **Import** to restore it or move to a new phone.
 
 ## Project layout
 
@@ -40,13 +42,12 @@ Import the GitHub repo on [vercel.com](https://vercel.com) and add the two `NEXT
 | `src/lib/activities.ts` | The activity library (add or edit activities here) |
 | `src/lib/catalog.ts` | Categories, gear, check-in options, skip reasons |
 | `src/lib/picker.ts` | Filtering, scoring, and skip handling |
-| `src/lib/store/` | Data layer: `local.ts` (browser) and `cloud.ts` (Supabase) |
+| `src/lib/store/local.ts` | On-device storage, backup export/import |
 | `src/components/` | Screens: onboarding, check-in/suggestion, stats, settings |
-| `supabase/schema.sql` | Database tables and security policies |
 
 ## Scripts
 
 - `npm run dev`: start the dev server
-- `npm test`: run the picker tests
+- `npm test`: run the tests
 - `npm run lint`: run lint
 - `npm run build`: build for production

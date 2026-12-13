@@ -1,14 +1,10 @@
 "use client";
 
-import type { Session } from "@supabase/supabase-js";
 import { BarChart3, Settings, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { cloudStore } from "@/lib/store/cloud";
-import { localStore } from "@/lib/store/local";
+import { useCallback, useEffect, useState } from "react";
+import { localStore, requestPersistentStorage } from "@/lib/store/local";
 import type { DataStore } from "@/lib/store/types";
-import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 import type { Completion, Profile, SuggestionEvent } from "@/lib/types";
-import AuthScreen from "./AuthScreen";
 import NowScreen from "./NowScreen";
 import Onboarding from "./Onboarding";
 import SettingsScreen from "./SettingsScreen";
@@ -24,30 +20,13 @@ interface Data {
 }
 
 export default function App() {
-  // undefined = still checking, null = signed out
-  const [session, setSession] = useState<Session | null | undefined>(supabaseConfigured ? undefined : null);
-
   useEffect(() => {
-    const sb = getSupabase();
-    if (!sb) return;
-    sb.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = sb.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    requestPersistentStorage();
   }, []);
-
-  const userId = session?.user.id ?? null;
-  const store = useMemo<DataStore | null>(() => {
-    if (!supabaseConfigured) return localStore;
-    const sb = getSupabase();
-    return sb && userId ? cloudStore(sb, userId) : null;
-  }, [userId]);
-
-  if (session === undefined) return <Spinner />;
-  if (!store) return <AuthScreen />;
-  return <Main key={userId ?? "local"} store={store} email={session?.user.email ?? null} />;
+  return <Main store={localStore} />;
 }
 
-function Main({ store, email }: { store: DataStore; email: string | null }) {
+function Main({ store }: { store: DataStore }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("now");
@@ -89,7 +68,6 @@ function Main({ store, email }: { store: DataStore; email: string | null }) {
   if (!data.profile) return <Onboarding onDone={saveProfile} />;
 
   const profile = data.profile;
-  const sb = getSupabase();
 
   return (
     <div className="flex flex-1 flex-col">
@@ -116,13 +94,7 @@ function Main({ store, email }: { store: DataStore; email: string | null }) {
           />
         )}
         {tab === "settings" && (
-          <SettingsScreen
-            profile={profile}
-            mode={store.mode}
-            email={email}
-            onSave={saveProfile}
-            onSignOut={sb ? async () => void (await sb.auth.signOut()) : null}
-          />
+          <SettingsScreen profile={profile} completionCount={data.completions.length} onSave={saveProfile} />
         )}
       </main>
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { importBackup } from "@/lib/store/local";
 import type { Profile } from "@/lib/types";
 import { CategoryPicker, GearPicker, KindPicker } from "./ProfileFields";
 import { Button } from "./ui";
@@ -17,6 +18,19 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => Promise
   const [profile, setProfile] = useState<Profile>({ categories: [], gear: [], blocked: [] });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const restore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      importBackup(await file.text());
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't import that file.");
+    }
+  };
 
   const next = async () => {
     if (step < STEPS.length - 1) return setStep(step + 1);
@@ -50,6 +64,14 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => Promise
       <div key={step} className="animate-rise flex-1">
         <h1 className="text-2xl font-semibold tracking-tight">{STEPS[step].title}</h1>
         <p className="mt-1.5 mb-6 text-sm text-muted">{STEPS[step].sub}</p>
+        {step === 0 && (
+          <>
+            <button className="-mt-3 mb-5 text-sm text-muted hover:text-ink" onClick={() => fileInput.current?.click()}>
+              Have a backup? <span className="text-accent">Restore it</span>
+            </button>
+            <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={restore} />
+          </>
+        )}
 
         {step === 0 && (
           <CategoryPicker value={profile.categories} onChange={(categories) => setProfile({ ...profile, categories })} />
@@ -62,6 +84,7 @@ export default function Onboarding({ onDone }: { onDone: (p: Profile) => Promise
 
       <div className="pb-safe sticky bottom-0 bg-gradient-to-t from-bg via-bg to-transparent pt-6">
         {error && <p className="mb-3 text-sm text-warn">{error}</p>}
+
         <Button className="w-full" disabled={profile.categories.length === 0 || saving} onClick={next}>
           {step < STEPS.length - 1 ? "Continue" : saving ? "Saving…" : "Start"}
         </Button>

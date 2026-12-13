@@ -1,23 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { Download, Upload } from "lucide-react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { ACTIVITY_BY_ID } from "@/lib/activities";
+import { eraseAll, exportBackup, importBackup } from "@/lib/store/local";
 import type { Profile } from "@/lib/types";
 import { CategoryPicker, GearPicker, KindPicker } from "./ProfileFields";
 import { Button } from "./ui";
 
 export default function SettingsScreen({
   profile,
-  mode,
-  email,
+  completionCount,
   onSave,
-  onSignOut,
 }: {
   profile: Profile;
-  mode: "local" | "cloud";
-  email: string | null;
+  completionCount: number;
   onSave: (p: Profile) => Promise<void>;
-  onSignOut: (() => Promise<void>) | null;
 }) {
   const [draft, setDraft] = useState<Profile>(profile);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -32,6 +30,40 @@ export default function SettingsScreen({
     } catch {
       setStatus("error");
     }
+  };
+
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [dataMessage, setDataMessage] = useState<string | null>(null);
+
+  const downloadBackup = () => {
+    const blob = new Blob([JSON.stringify(exportBackup(), null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dontscroll-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const restore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setDataMessage(null);
+    if (!window.confirm("Replace everything on this device with this backup?")) return;
+    try {
+      importBackup(await file.text());
+      window.location.reload();
+    } catch (err) {
+      setDataMessage(err instanceof Error ? err.message : "Couldn't import that file.");
+    }
+  };
+
+  const erase = () => {
+    const what = completionCount === 1 ? "1 logged activity" : `${completionCount} logged activities`;
+    if (!window.confirm(`Erase your settings and ${what} from this device? This can't be undone. Export a backup first if you might want it.`)) return;
+    eraseAll();
+    window.location.reload();
   };
 
   const section = "mb-3 text-xs font-medium uppercase tracking-wider text-muted";
@@ -79,23 +111,23 @@ export default function SettingsScreen({
       </section>
 
       <section>
-        <h2 className={section}>Account</h2>
-        <div className="rounded-2xl bg-surface px-4 py-3 text-sm">
-          {mode === "cloud" ? (
-            <div className="flex items-center justify-between gap-3">
-              <span className="truncate text-muted">Signed in as <span className="text-ink">{email}</span></span>
-              {onSignOut && (
-                <button className="shrink-0 text-accent hover:underline" onClick={onSignOut}>
-                  Sign out
-                </button>
-              )}
-            </div>
-          ) : (
-            <p className="text-muted">
-              Local mode. Your data is saved in this browser only. Add Supabase keys to enable accounts and sync.
-            </p>
-          )}
+        <h2 className={section}>Your data</h2>
+        <p className="mb-3 text-sm text-muted">
+          Everything is saved on this device only, with no account. Export a backup now and then, and import it to move to a new phone.
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button variant="secondary" onClick={downloadBackup}>
+            <Download size={16} /> Export
+          </Button>
+          <Button variant="secondary" onClick={() => fileInput.current?.click()}>
+            <Upload size={16} /> Import
+          </Button>
         </div>
+        <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={restore} />
+        {dataMessage && <p className="mt-3 text-sm text-warn">{dataMessage}</p>}
+        <button className="mt-5 text-sm text-faint hover:text-warn" onClick={erase}>
+          Erase all data on this device
+        </button>
       </section>
 
       {(dirty || status !== "idle") && (
