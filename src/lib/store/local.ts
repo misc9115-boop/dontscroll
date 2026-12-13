@@ -1,5 +1,5 @@
-import { CATEGORY_BY_ID } from "../catalog";
-import type { Completion, Profile, SuggestionEvent } from "../types";
+import { CATEGORY_BY_ID, INTEREST_BY_ID, interestsIn } from "../catalog";
+import type { CategoryId, Completion, InterestKind, Profile, SuggestionEvent } from "../types";
 import type { DataStore } from "./types";
 
 const KEYS = {
@@ -29,7 +29,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Everything is stored on this device, in the browser's localStorage. */
 export const localStore: DataStore = {
   async getProfile() {
-    return read<Profile | null>(KEYS.profile, null);
+    return migrateProfile(read<unknown>(KEYS.profile, null));
   },
   async saveProfile(profile) {
     write(KEYS.profile, profile);
@@ -89,7 +89,7 @@ export async function requestPersistentStorage() {
 
 export interface Backup {
   app: "dontscroll";
-  version: 1;
+  version: 2;
   exportedAt: string;
   profile: Profile | null;
   completions: Completion[];
@@ -99,9 +99,9 @@ export interface Backup {
 export function exportBackup(): Backup {
   return {
     app: "dontscroll",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    profile: read<Profile | null>(KEYS.profile, null),
+    profile: migrateProfile(read<unknown>(KEYS.profile, null)),
     completions: read<Completion[]>(KEYS.completions, []),
     events: read<SuggestionEvent[]>(KEYS.events, []),
   };
@@ -115,13 +115,34 @@ const isStrArray = (v: unknown): v is string[] => Array.isArray(v) && v.every(is
 function validProfile(p: unknown): p is Profile {
   return (
     isObj(p) &&
-    Array.isArray(p.categories) &&
-    p.categories.every(
-      (c) => isObj(c) && isStr(c.id) && c.id in CATEGORY_BY_ID && (c.kind === "goal" || c.kind === "hobby"),
+    Array.isArray(p.interests) &&
+    p.interests.every(
+      (i) => isObj(i) && isStr(i.id) && i.id in INTEREST_BY_ID && (i.kind === "goal" || i.kind === "hobby"),
     ) &&
     isStrArray(p.gear) &&
     isStrArray(p.blocked)
   );
+}
+
+/**
+ * Profiles saved before interests existed picked whole categories. Turn each
+ * category into all of its interests, keeping goal/hobby. Returns null for
+ * anything unrecognizable.
+ */
+export function migrateProfile(raw: unknown): Profile | null {
+  if (!isObj(raw)) return null;
+  if (Array.isArray(raw.categories) && !("interests" in raw)) {
+    const interests = raw.categories.flatMap((c) =>
+      isObj(c) && isStr(c.id) && c.id in CATEGORY_BY_ID
+        ? interestsIn(c.id as CategoryId).map((i) => ({
+            id: i.id,
+            kind: (c.kind === "goal" ? "goal" : "hobby") as InterestKind,
+          }))
+        : [],
+    );
+    raw = { interests, gear: raw.gear ?? [], blocked: raw.blocked ?? [] };
+  }
+  return validProfile(raw) ? raw : null;
 }
 
 function validCompletion(c: unknown): c is Completion {
@@ -160,10 +181,11 @@ export function importBackup(json: string): Backup {
   } catch {
     throw new Error("That file isn't a Don't Scroll backup.");
   }
-  if (!isObj(data) || data.app !== "dontscroll" || data.version !== 1) {
+  if (!isObj(data) || data.app !== "dontscroll" || (data.version !== 1 && data.version !== 2)) {
     throw new Error("That file isn't a Don't Scroll backup.");
   }
-  if (data.profile !== null && !validProfile(data.profile)) {
+  const profile = data.profile === null ? null : migrateProfile(data.profile);
+  if (data.profile !== null && !profile) {
     throw new Error("The backup's settings look damaged.");
   }
   if (!Array.isArray(data.completions) || !data.completions.every(validCompletion)) {
@@ -172,7 +194,7 @@ export function importBackup(json: string): Backup {
   if (!Array.isArray(data.events) || !data.events.every(validEvent)) {
     throw new Error("The backup's suggestion log looks damaged.");
   }
-  const backup = data as unknown as Backup;
+  const backup = { ...(data as unknown as Backup), version: 2 as const, profile };
   write(KEYS.profile, backup.profile);
   write(KEYS.completions, backup.completions);
   write(KEYS.events, backup.events);

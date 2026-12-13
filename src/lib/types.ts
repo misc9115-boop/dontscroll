@@ -12,6 +12,9 @@ export type CategoryId =
   | "languages"
   | "life-skills";
 
+/** A specific interest inside a category, e.g. "running" or "guitar". */
+export type InterestId = string;
+
 export type GearId =
   | "guitar"
   | "keyboard"
@@ -37,6 +40,8 @@ export interface Activity {
   id: string;
   name: string;
   category: CategoryId;
+  /** Interests this activity counts toward. The first one is its main interest. */
+  interests: InterestId[];
   minMinutes: number;
   maxMinutes: number;
   cost: CostLevel;
@@ -52,15 +57,15 @@ export interface Activity {
   avoidLateNight?: boolean;
 }
 
-export type CategoryKind = "goal" | "hobby";
+export type InterestKind = "goal" | "hobby";
 
-export interface CategoryChoice {
-  id: CategoryId;
-  kind: CategoryKind;
+export interface InterestChoice {
+  id: InterestId;
+  kind: InterestKind;
 }
 
 export interface Profile {
-  categories: CategoryChoice[];
+  interests: InterestChoice[];
   gear: GearId[];
   /** Activities the user said "never suggest this" to. */
   blocked: string[];

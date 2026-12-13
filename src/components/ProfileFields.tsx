@@ -1,47 +1,66 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { CATEGORIES, CATEGORY_BY_ID, GEAR } from "@/lib/catalog";
-import type { CategoryChoice, CategoryId, CategoryKind, GearId } from "@/lib/types";
+import { CATEGORIES, GEAR, INTEREST_BY_ID, interestsIn } from "@/lib/catalog";
+import type { GearId, InterestChoice, InterestId, InterestKind } from "@/lib/types";
 import { cx } from "./ui";
 
-export function CategoryPicker({
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cx(
+        "rounded-[3px] border px-3 py-1.5 text-[15px] transition-colors",
+        on ? "border-ink bg-ink text-bg" : "border-line-strong text-muted hover:border-ink hover:text-ink",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function InterestPicker({
   value,
   onChange,
 }: {
-  value: CategoryChoice[];
-  onChange: (v: CategoryChoice[]) => void;
+  value: InterestChoice[];
+  onChange: (v: InterestChoice[]) => void;
 }) {
-  const selected = new Set(value.map((c) => c.id));
-  const toggle = (id: CategoryId) =>
-    onChange(
-      selected.has(id) ? value.filter((c) => c.id !== id) : [...value, { id, kind: "hobby" }],
-    );
+  const selected = new Set(value.map((i) => i.id));
+  const toggle = (id: InterestId) =>
+    onChange(selected.has(id) ? value.filter((i) => i.id !== id) : [...value, { id, kind: "hobby" }]);
 
   return (
-    <div className="grid grid-cols-2 gap-2.5">
-      {CATEGORIES.map((c) => {
-        const on = selected.has(c.id);
+    <div className="grid gap-x-14 gap-y-9 lg:grid-cols-2">
+      {CATEGORIES.map((c, n) => {
+        const items = interestsIn(c.id);
+        const allOn = items.every((i) => selected.has(i.id));
+        const setAll = () =>
+          onChange(
+            allOn
+              ? value.filter((v) => INTEREST_BY_ID[v.id]?.category !== c.id)
+              : [...value, ...items.filter((i) => !selected.has(i.id)).map((i) => ({ id: i.id, kind: "hobby" as const }))],
+          );
         return (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => toggle(c.id)}
-            className={cx(
-              "relative rounded-2xl border p-3.5 text-left transition active:scale-[0.98]",
-              on ? "border-accent bg-accent/10" : "border-line bg-surface hover:bg-surface-2",
-            )}
-          >
-            <div className="text-2xl">{c.emoji}</div>
-            <div className="mt-2 text-sm font-semibold">{c.name}</div>
-            <div className="text-xs text-muted">{c.blurb}</div>
-            {on && (
-              <span className="absolute right-3 top-3 rounded-full bg-accent p-0.5 text-accent-ink">
-                <Check size={12} strokeWidth={3} />
-              </span>
-            )}
-          </button>
+          <section key={c.id} className="border-t border-line pt-3">
+            <div className="mb-3 flex items-baseline justify-between">
+              <h3 className="flex items-baseline gap-3">
+                <span className="font-mono text-xs text-faint">{String(n + 1).padStart(2, "0")}</span>
+                <span className="font-serif text-2xl">{c.name}</span>
+              </h3>
+              <button type="button" onClick={setAll} className="label hover:text-ink">
+                {allOn ? "Clear" : "All"}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {items.map((i) => (
+                <Chip key={i.id} on={selected.has(i.id)} onClick={() => toggle(i.id)}>
+                  {i.name}
+                </Chip>
+              ))}
+            </div>
+          </section>
         );
       })}
     </div>
@@ -52,36 +71,37 @@ export function KindPicker({
   value,
   onChange,
 }: {
-  value: CategoryChoice[];
-  onChange: (v: CategoryChoice[]) => void;
+  value: InterestChoice[];
+  onChange: (v: InterestChoice[]) => void;
 }) {
-  const setKind = (id: CategoryId, kind: CategoryKind) =>
-    onChange(value.map((c) => (c.id === id ? { ...c, kind } : c)));
+  const setKind = (id: InterestId, kind: InterestKind) =>
+    onChange(value.map((i) => (i.id === id ? { ...i, kind } : i)));
+
+  // Keep the list in catalog order, grouped by category.
+  const order = CATEGORIES.flatMap((c) => interestsIn(c.id).map((i) => i.id));
+  const sorted = [...value].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
   return (
-    <ul className="space-y-2">
-      {value.map((c) => {
-        const info = CATEGORY_BY_ID[c.id];
+    <ul className="grid border-t border-line lg:grid-cols-2 lg:gap-x-14">
+      {sorted.map((i) => {
+        const info = INTEREST_BY_ID[i.id];
+        if (!info) return null;
         return (
-          <li key={c.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
-            <span className="flex items-center gap-2.5 text-sm font-medium">
-              <span className="text-xl">{info.emoji}</span>
-              {info.name}
-            </span>
-            <div className="flex rounded-xl bg-bg p-1 text-xs font-semibold">
+          <li key={i.id} className="flex items-center justify-between gap-4 border-b border-line py-3">
+            <div>
+              <div className="text-[15px]">{info.name}</div>
+              <div className="label mt-0.5 text-faint">{CATEGORIES.find((c) => c.id === info.category)?.name}</div>
+            </div>
+            <div className="flex divide-x divide-line-strong rounded-[3px] border border-line-strong text-sm">
               {(["goal", "hobby"] as const).map((k) => (
                 <button
                   key={k}
                   type="button"
-                  aria-pressed={c.kind === k}
-                  onClick={() => setKind(c.id, k)}
+                  aria-pressed={i.kind === k}
+                  onClick={() => setKind(i.id, k)}
                   className={cx(
-                    "rounded-lg px-3 py-1.5 capitalize transition",
-                    c.kind === k
-                      ? k === "goal"
-                        ? "bg-accent text-accent-ink"
-                        : "bg-surface-2 text-ink"
-                      : "text-muted",
+                    "px-3 py-1.5 capitalize transition-colors",
+                    i.kind === k ? (k === "goal" ? "bg-accent text-accent-ink" : "bg-ink text-bg") : "text-muted hover:text-ink",
                   )}
                 >
                   {k}
@@ -101,24 +121,11 @@ export function GearPicker({ value, onChange }: { value: GearId[]; onChange: (v:
 
   return (
     <div className="flex flex-wrap gap-2">
-      {GEAR.map((g) => {
-        const on = value.includes(g.id);
-        return (
-          <button
-            key={g.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => toggle(g.id)}
-            className={cx(
-              "flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm transition",
-              on ? "border-accent bg-accent/10 text-ink" : "border-line bg-surface text-muted hover:text-ink",
-            )}
-          >
-            {on && <Check size={14} />}
-            {g.name}
-          </button>
-        );
-      })}
+      {GEAR.map((g) => (
+        <Chip key={g.id} on={value.includes(g.id)} onClick={() => toggle(g.id)}>
+          {g.name}
+        </Chip>
+      ))}
     </div>
   );
 }

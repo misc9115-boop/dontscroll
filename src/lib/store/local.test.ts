@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { eraseAll, exportBackup, importBackup, localStore } from "./local";
+import { eraseAll, exportBackup, importBackup, localStore, migrateProfile } from "./local";
 
 // Minimal in-memory localStorage for the node test environment.
 const mem = new Map<string, string>();
@@ -17,7 +17,7 @@ globalThis.localStorage = {
 beforeEach(() => mem.clear());
 
 async function seed() {
-  await localStore.saveProfile({ categories: [{ id: "music", kind: "goal" }], gear: ["guitar"], blocked: [] });
+  await localStore.saveProfile({ interests: [{ id: "guitar", kind: "goal" }], gear: ["guitar"], blocked: [] });
   await localStore.addCompletion({ activityId: "guitar-chords", category: "music", minutes: 15, note: "G to C" });
   await localStore.addEvent({
     activityId: "guitar-chords",
@@ -60,7 +60,37 @@ describe("backup", () => {
     const b = exportBackup();
     const bad = { ...b, completions: [{ ...b.completions[0], category: "nope" }] };
     expect(() => importBackup(JSON.stringify(bad))).toThrow(/history looks damaged/);
-    const badProfile = { ...b, profile: { categories: "x" } };
+    const badProfile = { ...b, profile: { interests: [{ id: "not-real", kind: "goal" }], gear: [], blocked: [] } };
     expect(() => importBackup(JSON.stringify(badProfile))).toThrow(/settings look damaged/);
+  });
+});
+
+describe("migration from category profiles", () => {
+  const old = { categories: [{ id: "music", kind: "goal" }, { id: "reading", kind: "hobby" }], gear: ["guitar"], blocked: ["haiku"] };
+
+  it("expands categories into their interests", () => {
+    const p = migrateProfile(old)!;
+    expect(p.interests).toContainEqual({ id: "guitar", kind: "goal" });
+    expect(p.interests).toContainEqual({ id: "piano", kind: "goal" });
+    expect(p.interests).toContainEqual({ id: "fiction", kind: "hobby" });
+    expect(p.interests.some((i) => i.id === "running")).toBe(false);
+    expect(p.gear).toEqual(["guitar"]);
+    expect(p.blocked).toEqual(["haiku"]);
+  });
+
+  it("migrates a stored profile on read", async () => {
+    localStorage.setItem("ds.profile", JSON.stringify(old));
+    expect((await localStore.getProfile())?.interests.length).toBeGreaterThan(5);
+  });
+
+  it("imports a version 1 backup", async () => {
+    importBackup(JSON.stringify({ app: "dontscroll", version: 1, exportedAt: "2026-12-01T00:00:00Z", profile: old, completions: [], events: [] }));
+    expect((await localStore.getProfile())?.interests).toContainEqual({ id: "guitar", kind: "goal" });
+    expect(exportBackup().version).toBe(2);
+  });
+
+  it("returns null for junk", () => {
+    expect(migrateProfile(null)).toBeNull();
+    expect(migrateProfile({ foo: 1 })).toBeNull();
   });
 });

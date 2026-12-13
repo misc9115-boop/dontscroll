@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ACTIVITIES, ACTIVITY_BY_ID } from "./activities";
-import { CATEGORIES } from "./catalog";
+import { CATEGORIES, INTERESTS, INTEREST_BY_ID } from "./catalog";
 import { applySkip, emptySession, fits, pickActivity, rankActivities, type PickInput } from "./picker";
 import type { Completion, Profile } from "./types";
 
 const ALL_CATS: Profile = {
-  categories: CATEGORIES.map((c) => ({ id: c.id, kind: "hobby" })),
+  interests: INTERESTS.map((i) => ({ id: i.id, kind: "hobby" })),
   gear: [],
   blocked: [],
 };
@@ -29,8 +29,8 @@ function input(overrides: Partial<PickInput> = {}): PickInput {
 }
 
 describe("activity library", () => {
-  it("has 150+ activities with unique ids", () => {
-    expect(ACTIVITIES.length).toBeGreaterThanOrEqual(150);
+  it("has 250+ activities with unique ids", () => {
+    expect(ACTIVITIES.length).toBeGreaterThanOrEqual(250);
     expect(new Set(ACTIVITIES.map((a) => a.id)).size).toBe(ACTIVITIES.length);
   });
 
@@ -39,12 +39,32 @@ describe("activity library", () => {
       expect(a.minMinutes, a.id).toBeLessThanOrEqual(a.maxMinutes);
       expect(a.places.length, a.id).toBeGreaterThan(0);
       expect(a.places.every(Boolean), a.id).toBe(true);
+      for (const i of a.interests) expect(INTEREST_BY_ID[i], `${a.id} → ${i}`).toBeDefined();
+      expect(a.category).toBe(INTEREST_BY_ID[a.interests[0]].category);
+    }
+  });
+
+  it("gives every interest at least 4 activities", () => {
+    for (const i of INTERESTS) {
+      const n = ACTIVITIES.filter((a) => a.interests.includes(i.id)).length;
+      expect(n, i.id).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("gives every interest something free, at home, in 30 minutes or less (unless it's inherently out)", () => {
+    const outOnly = new Set(["swimming", "climbing", "hiking", "exploring", "nature", "water", "new-people", "community"]);
+    for (const i of INTERESTS) {
+      if (outOnly.has(i.id)) continue;
+      const ok = ACTIVITIES.some(
+        (a) => a.interests.includes(i.id) && a.cost === 0 && a.minMinutes <= 30 && a.places.includes("home"),
+      );
+      expect(ok, i.id).toBe(true);
     }
   });
 
   it("covers every category", () => {
     for (const c of CATEGORIES) {
-      expect(ACTIVITIES.filter((a) => a.category === c.id).length, c.id).toBeGreaterThanOrEqual(10);
+      expect(ACTIVITIES.filter((a) => a.category === c.id).length, c.id).toBeGreaterThanOrEqual(15);
     }
   });
 });
@@ -91,14 +111,15 @@ describe("filtering", () => {
   });
 
   it("excludes blocked activities and unselected categories", () => {
-    const p: Profile = { categories: [{ id: "reading", kind: "goal" }], gear: [], blocked: ["read-20-pages"] };
+    const p: Profile = { interests: [{ id: "fiction", kind: "goal" }], gear: [], blocked: ["read-20-pages"] };
     const ranked = rankActivities(input({ profile: p }));
-    expect(ranked.every((r) => r.activity.category === "reading")).toBe(true);
+    expect(ranked.length).toBeGreaterThan(0);
+    expect(ranked.every((r) => r.activity.interests.includes("fiction"))).toBe(true);
     expect(ranked.some((r) => r.activity.id === "read-20-pages")).toBe(false);
   });
 
   it("returns null when nothing fits", () => {
-    const p: Profile = { categories: [{ id: "cooking", kind: "goal" }], gear: [], blocked: [] };
+    const p: Profile = { interests: [{ id: "baking", kind: "goal" }], gear: [], blocked: [] };
     const i = input({ profile: p, checkIn: { minutes: 5, budget: 0, energy: 1, place: "work" } });
     expect(pickActivity(i)).toBeNull();
   });
@@ -106,33 +127,39 @@ describe("filtering", () => {
 
 describe("smart rotation", () => {
   const two: Profile = {
-    categories: [
-      { id: "reading", kind: "hobby" },
-      { id: "writing", kind: "hobby" },
+    interests: [
+      { id: "poetry", kind: "hobby" },
+      { id: "poems", kind: "hobby" },
     ],
     gear: [],
     blocked: [],
   };
-  const done = (category: Completion["category"], daysAgo: number, activityId = "x"): Completion => ({
-    id: `${category}-${daysAgo}`,
+  const done = (activityId: string, daysAgo: number): Completion => ({
+    id: `${activityId}-${daysAgo}`,
     activityId,
-    category,
+    category: ACTIVITY_BY_ID[activityId].category,
     minutes: 20,
     note: null,
     completedAt: new Date(NOON.getTime() - daysAgo * 86_400_000).toISOString(),
   });
 
-  it("favors the category you've neglected", () => {
-    const completions = [done("reading", 0.2), done("reading", 1), done("writing", 10)];
+  it("favors the interest you've neglected", () => {
+    const completions = [done("poems-aloud", 0.2), done("poem-a-day", 1), done("haiku", 10)];
     const pick = pickActivity(input({ profile: two, completions }));
-    expect(pick?.activity.category).toBe("writing");
-    expect(pick?.reason).toMatch(/10 days since your last Writing/);
+    expect(pick?.activity.interests).toContain("poems");
+    expect(pick?.reason).toBe("Last Writing poems activity: 10 days ago.");
+  });
+
+  it("says when an interest has never been logged", () => {
+    const pick = pickActivity(input({ profile: two, completions: [done("haiku", 0.5)] }));
+    expect(pick?.activity.interests).toContain("poetry");
+    expect(pick?.reason).toBe("Nothing logged for Poetry yet.");
   });
 
   it("favors goals over hobbies when otherwise equal", () => {
-    const p: Profile = { ...two, categories: [{ id: "reading", kind: "hobby" }, { id: "writing", kind: "goal" }] };
+    const p: Profile = { ...two, interests: [{ id: "poetry", kind: "hobby" }, { id: "poems", kind: "goal" }] };
     const pick = pickActivity(input({ profile: p }));
-    expect(pick?.activity.category).toBe("writing");
+    expect(pick?.activity.interests).toContain("poems");
   });
 
   it("pushes down recently skipped activities", () => {
@@ -175,9 +202,9 @@ describe("applySkip", () => {
     expect(r.checkIn.budget).toBe(2);
   });
 
-  it("penalizes the category when not feeling it", () => {
-    const r = applySkip(base, emptySession(), ACTIVITY_BY_ID["easy-run"], "not-feeling-it");
-    expect(r.session.categoryPenalty.fitness).toBe(3);
+  it("penalizes the activity's interests when not feeling it", () => {
+    const r = applySkip(base, emptySession(), ACTIVITY_BY_ID["walk-and-talk"], "not-feeling-it");
+    expect(r.session.interestPenalty).toEqual({ walking: 3, friends: 3, family: 3 });
   });
 
   it("flags permanent blocks", () => {

@@ -1,11 +1,11 @@
-import { CATEGORY_BY_ID } from "./catalog";
+import { INTEREST_BY_ID } from "./catalog";
 import type {
   Activity,
-  CategoryId,
   CheckIn,
   Completion,
   Conditions,
   EnergyLevel,
+  InterestId,
   Profile,
   SkipReason,
   SuggestionEvent,
@@ -16,13 +16,13 @@ import type {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Activities skipped this session plus per-category nudges from "not feeling it". */
+/** Activities skipped this session plus per-interest nudges from "not feeling it". */
 export interface SessionState {
   excluded: string[];
-  categoryPenalty: Partial<Record<CategoryId, number>>;
+  interestPenalty: Record<InterestId, number>;
 }
 
-export const emptySession = (): SessionState => ({ excluded: [], categoryPenalty: {} });
+export const emptySession = (): SessionState => ({ excluded: [], interestPenalty: {} });
 
 export interface PickInput {
   activities: Activity[];
@@ -76,7 +76,7 @@ export function availableMinutes(minutes: TimeOption): number {
 export function fits(activity: Activity, input: Omit<PickInput, "activities">): boolean {
   const { profile, checkIn, conditions, session } = input;
 
-  if (!profile.categories.some((c) => c.id === activity.category)) return false;
+  if (!activity.interests.some((i) => profile.interests.some((p) => p.id === i))) return false;
   if (profile.blocked.includes(activity.id)) return false;
   if (session.excluded.includes(activity.id)) return false;
 
@@ -98,8 +98,9 @@ export function fits(activity: Activity, input: Omit<PickInput, "activities">): 
 // ---------- scoring ----------
 
 interface Stats {
-  daysSinceCategory: Partial<Record<CategoryId, number>>;
-  weekCount: Partial<Record<CategoryId, number>>;
+  /** Days since the last completion that counted toward each interest. */
+  daysSince: Record<InterestId, number>;
+  weekCount: Record<InterestId, number>;
   weekAverage: number;
   lastDoneActivity: Record<string, number>;
   recentSkips: Record<string, number>;
@@ -107,22 +108,24 @@ interface Stats {
 
 function buildStats(input: PickInput): Stats {
   const now = input.conditions.now.getTime();
-  const daysSinceCategory: Stats["daysSinceCategory"] = {};
+  const byId = new Map(input.activities.map((a) => [a.id, a]));
+  const daysSince: Stats["daysSince"] = {};
   const weekCount: Stats["weekCount"] = {};
   const lastDoneActivity: Record<string, number> = {};
 
   for (const c of input.completions) {
     const t = new Date(c.completedAt).getTime();
     const days = (now - t) / DAY_MS;
-    const prev = daysSinceCategory[c.category];
-    if (prev === undefined || days < prev) daysSinceCategory[c.category] = days;
-    if (days <= 7) weekCount[c.category] = (weekCount[c.category] ?? 0) + 1;
+    for (const i of byId.get(c.activityId)?.interests ?? []) {
+      if (daysSince[i] === undefined || days < daysSince[i]) daysSince[i] = days;
+      if (days <= 7) weekCount[i] = (weekCount[i] ?? 0) + 1;
+    }
     if (!(c.activityId in lastDoneActivity) || t > lastDoneActivity[c.activityId]) {
       lastDoneActivity[c.activityId] = t;
     }
   }
 
-  const selected = input.profile.categories.map((c) => c.id);
+  const selected = input.profile.interests.map((i) => i.id);
   const weekAverage =
     selected.reduce((sum, id) => sum + (weekCount[id] ?? 0), 0) / Math.max(selected.length, 1);
 
@@ -133,26 +136,31 @@ function buildStats(input: PickInput): Stats {
     recentSkips[e.activityId] = (recentSkips[e.activityId] ?? 0) + 1;
   }
 
-  return { daysSinceCategory, weekCount, weekAverage, lastDoneActivity, recentSkips };
+  return { daysSince, weekCount, weekAverage, lastDoneActivity, recentSkips };
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 function score(activity: Activity, input: PickInput, stats: Stats, rand: () => number): Pick {
   const now = input.conditions.now.getTime();
-  const cat = activity.category;
-  const catName = CATEGORY_BY_ID[cat].name;
-  const kind = input.profile.categories.find((c) => c.id === cat)?.kind;
-  const days = stats.daysSinceCategory[cat];
   const available = availableMinutes(input.checkIn.minutes);
+  const chosen = new Map(input.profile.interests.map((i) => [i.id, i.kind]));
+  const mine = activity.interests.filter((i) => chosen.has(i));
+
+  // The most neglected of the user's interests this activity serves drives the score.
+  const days = (i: InterestId) => stats.daysSince[i] ?? Infinity;
+  const focus = mine.reduce((a, b) => (days(b) > days(a) ? b : a), mine[0]);
+  const focusDays = stats.daysSince[focus];
+  const focusName = INTEREST_BY_ID[focus].name;
+  const isGoal = mine.some((i) => chosen.get(i) === "goal");
 
   let s = 0;
-  // Neglect: the longer since this category, the stronger the pull (caps at 2 weeks).
-  s += (Math.min(days ?? 14, 14) / 14) * 3;
+  // Neglect: the longer since this interest, the stronger the pull (caps at 2 weeks).
+  s += (Math.min(focusDays ?? 14, 14) / 14) * 3;
   // Goals outrank hobbies.
-  if (kind === "goal") s += 2;
+  if (isGoal) s += 2;
   // Balance across the week.
-  s += clamp((stats.weekAverage - (stats.weekCount[cat] ?? 0)) * 0.5, -1.5, 1.5);
+  s += clamp((stats.weekAverage - (stats.weekCount[focus] ?? 0)) * 0.5, -1.5, 1.5);
   // Use the time you have well.
   s += 0.75 * Math.min(1, activity.maxMinutes / available);
   // Match your energy.
@@ -164,16 +172,16 @@ function score(activity: Activity, input: PickInput, stats: Stats, rand: () => n
   // Recently skipped.
   s -= Math.min((stats.recentSkips[activity.id] ?? 0) * 1.5, 4);
   // "Not feeling it" this session.
-  s -= input.session.categoryPenalty[cat] ?? 0;
+  s -= Math.max(0, ...mine.map((i) => input.session.interestPenalty[i] ?? 0));
   // A little randomness so it doesn't feel robotic.
   s += rand() * 1.5;
 
   let reason: string;
-  if (days === undefined) reason = `Your first ${catName} session`;
-  else if (days >= 3) reason = `${Math.floor(days)} days since your last ${catName} session`;
-  else if (kind === "goal") reason = `Keeps your ${catName} goal moving`;
-  else if (last === undefined) reason = "Something you haven't tried yet";
-  else reason = `Fits your ${input.checkIn.minutes === 60 ? "hour" : `${input.checkIn.minutes} minutes`}`;
+  if (focusDays === undefined) reason = `Nothing logged for ${focusName} yet.`;
+  else if (focusDays >= 3) reason = `Last ${focusName} activity: ${Math.floor(focusDays)} days ago.`;
+  else if (isGoal) reason = `${focusName} is one of your goals.`;
+  else if (last === undefined) reason = "Something you haven't tried yet.";
+  else reason = `Fits your ${input.checkIn.minutes === 60 ? "hour" : `${input.checkIn.minutes} minutes`}.`;
 
   return { activity, score: s, reason };
 }
@@ -212,7 +220,7 @@ export function applySkip(
   const next: CheckIn = { ...checkIn };
   const nextSession: SessionState = {
     excluded: [...session.excluded, activity.id],
-    categoryPenalty: { ...session.categoryPenalty },
+    interestPenalty: { ...session.interestPenalty },
   };
   let note: string | null = null;
 
@@ -244,8 +252,9 @@ export function applySkip(
       break;
     }
     case "not-feeling-it": {
-      const cat = activity.category;
-      nextSession.categoryPenalty[cat] = (nextSession.categoryPenalty[cat] ?? 0) + 3;
+      for (const i of activity.interests) {
+        nextSession.interestPenalty[i] = (nextSession.interestPenalty[i] ?? 0) + 3;
+      }
       break;
     }
     case "cant-here":

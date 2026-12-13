@@ -1,12 +1,23 @@
 "use client";
 
-import { Download, Upload } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { ACTIVITY_BY_ID } from "@/lib/activities";
 import { eraseAll, exportBackup, importBackup } from "@/lib/store/local";
 import type { Profile } from "@/lib/types";
-import { CategoryPicker, GearPicker, KindPicker } from "./ProfileFields";
+import { GearPicker, InterestPicker, KindPicker } from "./ProfileFields";
 import { Button } from "./ui";
+
+function Section({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-5 border-t border-line pt-6 lg:grid-cols-[240px_1fr] lg:gap-14">
+      <div>
+        <h2 className="font-serif text-[28px] leading-tight">{title}</h2>
+        {sub && <p className="mt-1.5 text-sm text-muted">{sub}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
 
 export default function SettingsScreen({
   profile,
@@ -66,40 +77,34 @@ export default function SettingsScreen({
     window.location.reload();
   };
 
-  const section = "mb-3 text-xs font-medium uppercase tracking-wider text-muted";
-
   return (
-    <div className="animate-rise space-y-9 pb-24">
-      <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
+    <div className="animate-enter space-y-12 pb-24 lg:pt-4">
+      <h1 className="font-serif text-[44px] leading-none lg:text-[56px]">Settings</h1>
 
-      <section>
-        <h2 className={section}>Categories</h2>
-        <CategoryPicker value={draft.categories} onChange={(categories) => setDraft({ ...draft, categories })} />
-      </section>
+      <Section title="Interests" sub={`${draft.interests.length} selected. Suggestions only come from these.`}>
+        <InterestPicker value={draft.interests} onChange={(interests) => setDraft({ ...draft, interests })} />
+      </Section>
 
-      {draft.categories.length > 0 && (
-        <section>
-          <h2 className={section}>Goals vs. hobbies</h2>
-          <KindPicker value={draft.categories} onChange={(categories) => setDraft({ ...draft, categories })} />
-        </section>
+      {draft.interests.length > 0 && (
+        <Section title="Goals" sub="Goals come up more often than hobbies.">
+          <KindPicker value={draft.interests} onChange={(interests) => setDraft({ ...draft, interests })} />
+        </Section>
       )}
 
-      <section>
-        <h2 className={section}>Gear you own</h2>
+      <Section title="Gear" sub="Activities that need gear you don't have are skipped.">
         <GearPicker value={draft.gear} onChange={(gear) => setDraft({ ...draft, gear })} />
-      </section>
+      </Section>
 
-      <section>
-        <h2 className={section}>Hidden activities</h2>
+      <Section title="Hidden" sub={'Activities you said "never suggest" to.'}>
         {draft.blocked.length === 0 ? (
-          <p className="text-sm text-faint">None. Choose &quot;Never suggest this&quot; when skipping to hide one.</p>
+          <p className="text-muted">Nothing hidden.</p>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+          <ul className="border-t border-line">
             {draft.blocked.map((id) => (
-              <li key={id} className="flex items-center justify-between px-4 py-3 text-sm">
+              <li key={id} className="flex items-center justify-between border-b border-line py-3 text-[15px]">
                 {ACTIVITY_BY_ID[id]?.name ?? id}
                 <button
-                  className="text-accent hover:underline"
+                  className="label hover:text-ink"
                   onClick={() => save({ ...draft, blocked: draft.blocked.filter((b) => b !== id) })}
                 >
                   Unhide
@@ -108,45 +113,47 @@ export default function SettingsScreen({
             ))}
           </ul>
         )}
-      </section>
+      </Section>
 
-      <section>
-        <h2 className={section}>Your data</h2>
-        <p className="mb-3 text-sm text-muted">
-          Everything is saved on this device only, with no account. Export a backup now and then, and import it to move to a new phone.
+      <Section title="Your data" sub="Saved on this device only. No account.">
+        <p className="mb-4 max-w-lg text-[15px] text-muted">
+          Export a backup now and then. Import it to restore, or to move to a new phone.
         </p>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={downloadBackup}>
-            <Download size={16} /> Export
+            Export backup
           </Button>
           <Button variant="secondary" onClick={() => fileInput.current?.click()}>
-            <Upload size={16} /> Import
+            Import backup
           </Button>
         </div>
         <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={restore} />
         {dataMessage && <p className="mt-3 text-sm text-warn">{dataMessage}</p>}
-        <button className="mt-5 text-sm text-faint hover:text-warn" onClick={erase}>
+        <button className="mt-6 block text-sm text-faint underline decoration-line underline-offset-4 hover:text-warn" onClick={erase}>
           Erase all data on this device
         </button>
-      </section>
+      </Section>
 
       {(dirty || status !== "idle") && (
-        <div className="above-nav fixed inset-x-0 z-30 pb-2 mx-auto w-full max-w-md px-5">
-          <Button
-            className="w-full shadow-lg shadow-black/40"
-            disabled={!dirty || draft.categories.length === 0 || status === "saving"}
-            onClick={() => save()}
-          >
-            {status === "saving"
-              ? "Saving…"
-              : status === "error"
-                ? "Couldn't save, try again"
+        <div className="above-nav fixed inset-x-0 z-30 border-t border-line bg-bg lg:bottom-0">
+          <div className="pb-safe mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pt-3 lg:px-10">
+            <span className="text-sm text-muted">
+              {status === "error"
+                ? "Couldn't save. Try again."
                 : dirty
-                  ? draft.categories.length === 0
-                    ? "Pick at least one category"
-                    : "Save changes"
-                  : "Saved ✓"}
-          </Button>
+                  ? draft.interests.length === 0
+                    ? "Pick at least one interest."
+                    : "You have unsaved changes."
+                  : "Saved."}
+            </span>
+            <Button
+              className="min-w-32"
+              disabled={!dirty || draft.interests.length === 0 || status === "saving"}
+              onClick={() => save()}
+            >
+              {status === "saving" ? "Saving…" : "Save"}
+            </Button>
+          </div>
         </div>
       )}
     </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import { BarChart3, Settings, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { localStore, requestPersistentStorage } from "@/lib/store/local";
 import type { DataStore } from "@/lib/store/types";
@@ -9,9 +8,15 @@ import NowScreen from "./NowScreen";
 import Onboarding from "./Onboarding";
 import SettingsScreen from "./SettingsScreen";
 import StatsScreen from "./StatsScreen";
-import { Button, Spinner, cx } from "./ui";
+import { Button, Loading, cx } from "./ui";
 
-type Tab = "now" | "stats" | "settings";
+type Tab = "now" | "log" | "settings";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "now", label: "Now" },
+  { id: "log", label: "Log" },
+  { id: "settings", label: "Settings" },
+];
 
 interface Data {
   profile: Profile | null;
@@ -55,6 +60,11 @@ function Main({ store }: { store: DataStore }) {
     setData((d) => (d ? { ...d, profile } : d));
   };
 
+  const go = (t: Tab) => {
+    setTab(t);
+    window.scrollTo({ top: 0 });
+  };
+
   if (error)
     return (
       <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 text-center">
@@ -64,14 +74,37 @@ function Main({ store }: { store: DataStore }) {
         </Button>
       </div>
     );
-  if (!data) return <Spinner />;
+  if (!data) return <Loading />;
   if (!data.profile) return <Onboarding onDone={saveProfile} />;
 
   const profile = data.profile;
 
   return (
     <div className="flex flex-1 flex-col">
-      <main className="pt-safe mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-28">
+      <header className="pt-safe border-b border-line">
+        <div className="mx-auto flex max-w-6xl items-baseline justify-between px-5 pb-3 lg:px-10 lg:pt-3 lg:pb-4">
+          <button onClick={() => go("now")} className="font-serif text-2xl italic lg:text-[28px]">
+            Don&apos;t Scroll
+          </button>
+          <nav className="hidden gap-8 lg:flex" aria-label="Main">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => go(t.id)}
+                aria-current={tab === t.id ? "page" : undefined}
+                className={cx(
+                  "border-b-2 pb-1 text-[15px] transition-colors",
+                  tab === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-6 pb-24 sm:max-w-2xl lg:max-w-6xl lg:px-10 lg:pt-10 lg:pb-16">
         {tab === "now" && (
           <NowScreen
             store={store}
@@ -83,7 +116,7 @@ function Main({ store }: { store: DataStore }) {
             onCompletion={(c) => setData((d) => d && { ...d, completions: [...d.completions, c] })}
           />
         )}
-        {tab === "stats" && (
+        {tab === "log" && (
           <StatsScreen
             profile={profile}
             completions={data.completions}
@@ -98,26 +131,19 @@ function Main({ store }: { store: DataStore }) {
         )}
       </main>
 
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/85 backdrop-blur-lg">
-        <div className="mx-auto grid max-w-md grid-cols-3 pt-2">
-          {(
-            [
-              { id: "now", label: "Now", Icon: Sparkles },
-              { id: "stats", label: "Stats", Icon: BarChart3 },
-              { id: "settings", label: "Settings", Icon: Settings },
-            ] as const
-          ).map(({ id, label, Icon }) => (
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg lg:hidden" aria-label="Main">
+        <div className="mx-auto grid max-w-2xl grid-cols-3">
+          {TABS.map((t) => (
             <button
-              key={id}
-              onClick={() => setTab(id)}
-              aria-current={tab === id ? "page" : undefined}
+              key={t.id}
+              onClick={() => go(t.id)}
+              aria-current={tab === t.id ? "page" : undefined}
               className={cx(
-                "flex flex-col items-center gap-1 py-1.5 text-[11px] font-medium transition",
-                tab === id ? "text-ink" : "text-faint hover:text-muted",
+                "border-t-2 py-3 text-[15px] transition-colors",
+                tab === t.id ? "border-accent text-ink" : "border-transparent text-muted",
               )}
             >
-              <Icon size={22} strokeWidth={tab === id ? 2.2 : 1.8} />
-              {label}
+              {t.label}
             </button>
           ))}
         </div>

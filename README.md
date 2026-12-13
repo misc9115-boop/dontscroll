@@ -1,17 +1,17 @@
 # Don't Scroll
 
-One good thing to do instead of scrolling. You tell it how much time, money and energy you have and where you are. It picks one activity from a built-in library of 160 activities, based on what you want to get better at.
+One good thing to do instead of scrolling. You tell it how much time, money and energy you have and where you are. It picks one activity from a built-in library of 300+ activities, based on the specific things you want to get better at.
 
 ## Features
 
-- **Onboarding:** pick categories, mark each as a **goal** (suggested more often) or a **hobby**, and check off gear you own.
+- **Onboarding:** pick specific interests (Running, Guitar, Baking, Chess… 62 across 12 categories), mark each as a **goal** (suggested more often) or a **hobby**, and check off gear you own.
 - **Check-in:** time (5 / 15 / 30 / 60+ min), budget ($0 / $10 / $20 / $50+), energy, and where you are. Time of day and weather (via Open-Meteo, optional) are detected automatically.
-- **One decision:** smart rotation favors neglected categories and goals, balances the week, avoids repeats and recent skips, and adds a little randomness. It filters out anything that doesn't fit (gear, weather, daylight, late-night calls…).
-- **Skip with a reason:** "too tired" lowers energy, "not enough time" shortens time, "too expensive" lowers budget, "not feeling it" steers away from that category, and "never" hides the activity (undo in Settings).
+- **One decision:** smart rotation favors neglected interests and goals, balances the week, avoids repeats and recent skips, and adds a little randomness. It filters out anything that doesn't fit (gear, weather, daylight, late-night calls…).
+- **Skip with a reason:** "too tired" lowers energy, "not enough time" shortens time, "too expensive" lowers budget, "not feeling it" steers away from that interest, and "never" hides the activity (undo in Settings).
 - **Did it:** optional minutes and a note, saved to your history.
-- **Stats:** total done, time logged, last 7 days, per-category bars, a goal that needs attention, and recent history.
+- **Log:** total done, time logged, last 7 days, per-interest bars, a goal that needs attention, and recent history.
 - **Your data stays on your device.** No account or database. Export a backup file from Settings and import it on another phone.
-- Installable on your phone's home screen (PWA), dark theme.
+- Works as a full web page on a computer and as an app on your phone's home screen (PWA).
 
 ## Run it locally
 
@@ -39,11 +39,11 @@ Everything is saved in the browser on each device (localStorage). There are no a
 
 | Path | What it is |
 |---|---|
-| `src/lib/activities.ts` | The activity library (add or edit activities here) |
-| `src/lib/catalog.ts` | Categories, gear, check-in options, skip reasons |
+| `src/lib/activities.ts` | The activity library, grouped by interest (add or edit activities here) |
+| `src/lib/catalog.ts` | Categories, interests, gear, check-in options, skip reasons |
 | `src/lib/picker.ts` | Filtering, scoring, and skip handling |
 | `src/lib/store/local.ts` | On-device storage, backup export/import |
-| `src/components/` | Screens: onboarding, check-in/suggestion, stats, settings |
+| `src/components/` | Screens: setup, now (check-in + pick), log, settings |
 
 ## Scripts
 
